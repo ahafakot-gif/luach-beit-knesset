@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח בית הכנסת — מסך</title>
+<link rel="stylesheet" href="js/screen.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="top-right">
+      <img id="logo" alt="" hidden>
+      <div>
+        <div id="shulName"></div>
+        <div id="rightText" class="sub"></div>
+      </div>
+    </div>
+    <div class="top-center">
+      <div id="clock"><span id="hhmm">00:00</span><span id="ss">00</span></div>
+      <div id="dateLine"></div>
+      <div id="parashaLine"></div>
+    </div>
+    <div class="top-left">
+      <div id="leftText"></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <footer id="bottom">
+    <div id="ticker"></div>
+    <div id="progress"><i></i></div>
+  </footer>
+  <div id="countdown" hidden><div class="panel">
+    <div class="cd-title" id="cdTitle"></div>
+    <div class="cd-box" id="cdDigits">
+      <div class="cd-num"><b id="cdH">00</b>:<b id="cdM">00</b>:<b id="cdS">00</b></div>
+      <div class="cd-lbl"><span>שעות</span><span>דקות</span><span>שניות</span></div>
+    </div>
+    <div class="cd-at" id="cdAt"></div>
+  </div></div>
+</div>
+<script src="js/hebcal.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/screen.js"></script>
+</body>
+</html>
