@@ -235,11 +235,13 @@
   }
 
   /* ---------- מידע על היום ---------- */
+  // אירועים שלא נהוגים בבית הכנסת — לא להציג (למשל "חג הבנות" בראש חודש טבת)
+  const SKIP_EVENTS = /^(Chag HaBanot|Sigd|Erev Sigd|Yom HaAliyah|Hebrew Language Day|Herzl Day|Jabotinsky Day|Ben-Gurion Day|Family Day|Yitzhak Rabin Memorial Day|Rosh Hashana LaBehemot)/;
   function holidaysOn(data, d) {
     const hd = new HDate(dateOnly(d));
     return (HebrewCalendar.getHolidaysOnDate(hd, !!data.settings.il) || []).filter(e => {
       const f = e.getFlags();
-      return !(f & flags.DAF_YOMI) && !(f & flags.MOLAD);
+      return !(f & flags.DAF_YOMI) && !(f & flags.MOLAD) && !SKIP_EVENTS.test(e.getDesc());
     });
   }
 
