@@ -128,6 +128,11 @@
       const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
       if (r.ok) file = await r.json();
     } catch (e) { /* קובץ לא זמין (למשל פתיחה מקומית) */ }
+    // זמני היום מלוח "אור החיים" (הערוץ @ORHAHAIM) — מתעדכן כל שבוע, גובר על החישוב
+    try {
+      const rz = await fetch('zmanim.json?t=' + Date.now(), { cache: 'no-store' });
+      if (rz.ok) global.__ZMO = (await rz.json()).days || {};
+    } catch (e) { /* אין קובץ — נשארים עם החישוב */ }
     const local = loadLocal();
     let d = local;
     if (file && (!local || (file.savedAt || 0) > (local.savedAt || 0))) d = file;
@@ -189,6 +194,14 @@
       havdalah: new Date(tzeitShabbat.getTime() + (s.havdalahMinutes || 0) * 60000),
       rt: new Date(shkia.getTime() + (s.rtMinutes || 72) * zmanit)
     };
+    // זמנים מהלוח המודפס (אם יש ליום הזה)
+    const ov = (global.__ZMO || {})[`${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`];
+    if (ov && s.useLuachTimes !== false) {
+      const at = hm => { const [h, m] = String(hm).split(':').map(Number); const x = new Date(d0); x.setHours(h, m, 0, 0); return x; };
+      Object.keys(ov).forEach(k => { if (k in res && /^\d{1,2}:\d{2}$/.test(ov[k])) res[k] = at(ov[k]); });
+      if (ov.shkia && !ov.candle) res.candle = new Date(res.shkia.getTime() - (s.candleMinutes || 20) * 60000);
+      res.fromLuach = true;
+    }
     return res;
   }
 
