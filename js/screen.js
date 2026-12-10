@@ -66,11 +66,11 @@
     try { pr = C.itemsForDate(data, 'prayers', info.t).filter(p => p.at).sort((a, b) => a.at - b.at).map(p => `${p.name}${p.desc && p.desc.length < 14 ? ' (' + p.desc + ')' : ''} ${C.hm(p.at)}`); } catch (e) { }
     const det = C.dayDetails(data, info).filter(x => !info.eventNames.includes(x));
     const parts = pr.length ? ['תפילות היום: ' + pr.join('  •  ')] : det; // רק תפילות
-    const tk = parts.join('    ✦    ') || (s.name || '');
+    const tk = parts.join('    ◆    ') || (s.name || '');
     const T = $('ticker');
     if (T.dataset.txt !== tk) {
       T.dataset.txt = tk;
-      const one = `<span class="tk-item">${esc(tk)}</span><span class="tk-gap">✦</span>`;
+      const one = `<span class="tk-item">${esc(tk)}</span><span class="tk-gap">◆</span>`;
       T.innerHTML = `<div class="tk-run">${one}${one}</div>`;
       const run = T.firstChild;
       requestAnimationFrame(() => { const w = run.scrollWidth / 2; run.style.setProperty('--tkw', w + 'px'); run.style.animationDuration = Math.max(30, w / 60) + "s"; });
@@ -383,8 +383,10 @@
     const zl = C.zmanimFor(data, last);
     const end = data.settings.havdalahMode === 'rt' ? zl.rt : zl.havdalah;
     const name = info.eventNames.filter(n => !/חנוכה|ראש חודש/.test(n))[0] || 'חג שמח';
-    return `<div class="title">${esc(name.replace(/:.*$/, ''))}<small>מועדים לשמחה</small></div>
-      <div class="cols two">
+    const ph = C.chagPhotoFor(data, d);
+    return (ph ? `<div class="chag-photo" style="background-image:url(img/chag/${ph}.jpg)"></div>` : '') + `<div class="title${ph ? ' on-photo' : ''}">${esc(name.replace(/:.*$/, ''))}<small>מועדים לשמחה</small></div>
+      ${ph ? `<div class="chag-side panel"><h3>זמני התפילות</h3>${rowsHtml(items)}<div class="chag-end">צאת החג <b>${C.hm(end)}</b></div></div>` : ''}
+      <div class="cols two"${ph ? ' style="display:none"' : ''}>
         <div class="panel"><h3>זמני התפילות</h3>${rowsHtml(items)}</div>
         <div class="panel"><h3>צאת החג</h3><div class="list-box"><ul class="rows"><li><span class="nm">צאת החג</span><span class="tm">${C.hm(end)}</span></li></ul></div>
           ${lessons.length ? `<h3 style="margin-top:20px">שיעורים</h3>${rowsHtml(lessons, true)}` : ''}</div>
@@ -446,11 +448,12 @@
     const d = up.date;
     let when = up.daysLeft === 1 ? 'מחר' : `בעוד ${up.daysLeft} ימים`;
     if (up.key === 'chanukah') when += ' · הדלקת נר ראשון בערב';
-    return `<div class="title">${esc(up.name)}<small>${when} · ${esc(new C.H.HDate(d).renderGematriya(true))}</small></div>
-      <div class="cols two">
+    const ph = C.chagPhotoFor(data, d, up.key);
+    return (ph ? `<div class="chag-photo" style="background-image:url(img/chag/${ph}.jpg)"></div>` : '') + `<div class="title${ph ? ' on-photo' : ''}">${esc(up.name)}<small>${when} · ${esc(new C.H.HDate(d).renderGematriya(true))}</small></div>
+      ${ph ? `<div class="chag-side panel"><h3>זמני התפילות בחג</h3>${rowsHtml(up.items)}</div>` : `<div class="cols two">
         <div class="panel"><h3>זמני התפילות בחג</h3>${rowsHtml(up.items)}</div>
         <div class="panel"><h3>זמני היום בחג</h3>${(() => { const z = C.zmanimFor(data, d); return `<div class="fit list-box"><ul class="rows"><li><span class="nm">הנץ החמה</span><span class="tm">${C.hm(z.netz)}</span></li><li><span class="nm">סו"ז ק"ש גר"א</span><span class="tm">${C.hm(z.shma_gra)}</span></li><li><span class="nm">שקיעה</span><span class="tm">${C.hm(z.shkia)}</span></li><li><span class="nm">צאת הכוכבים</span><span class="tm">${C.hm(z.tzeit)}</span></li></ul></div>`; })()}</div>
-      </div>`;
+      </div>`}`;
   }
 
   /* חנוכייה — נרות נדלקים מימין לשמאל, כל יום עוד נר */

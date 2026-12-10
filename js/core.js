@@ -244,6 +244,8 @@
       else if (d.startsWith('Sukkot VII')) keys.push('hoshana');
       else if (d === 'Shmini Atzeret' || d === 'Simchat Torah') keys.push('shmini');
       else if (d.startsWith('Chanukah')) keys.push('chanukah');
+      else if (d === 'Tu BiShvat') keys.push('tubishvat');
+      else if (d === 'Lag BaOmer') keys.push('lagbaomer');
       else if (d.startsWith('Asara B')) keys.push('tevet10');
       else if (d.startsWith("Ta'anit Esther")) keys.push('esther');
       else if (d === 'Purim') keys.push('purim');
@@ -460,7 +462,15 @@
   }
 
   /* ---------- חג מתקרב ---------- */
-  const MAJOR = ['rh1', 'kippur', 'sukkot', 'shmini', 'purim', 'pesach', 'pesach7', 'shavuot', 'av9', 'tevet10', 'esther', 'tamuz17', 'gedalia', 'atzmaut', 'zikaron', 'yerushalayim', 'shoah'];
+  const MAJOR = ['rh1', 'kippur', 'sukkot', 'shmini', 'purim', 'pesach', 'pesach7', 'shavuot', 'av9', 'tevet10', 'esther', 'tamuz17', 'gedalia', 'atzmaut', 'zikaron', 'yerushalayim', 'shoah', 'tubishvat', 'lagbaomer'];
+  // תמונת רקע לכל חג (img/chag/*.jpg)
+  const CHAG_PHOTO = { rh1: 'rosh', rh2: 'rosh', kippur: 'kippur', sukkot: 'sukkot', chm_sukkot: 'sukkot', hoshana: 'sukkot', shmini: 'simchat', chanukah: 'chanukah', tubishvat: 'tubishvat', purim: 'purim', shushan: 'purim', esther: 'tisha', pesach: 'pesach', chm_pesach: 'pesach', pesach7: 'pesach', lagbaomer: 'lagbaomer', shavuot: 'shavuot', atzmaut: 'atzmaut', av9: 'tisha', tevet10: 'tisha', tamuz17: 'tisha', gedalia: 'tisha' };
+  function chagPhotoFor(data, d, key) {
+    if (data.settings.chagPhotos === false) return null;
+    if (key && CHAG_PHOTO[key]) return CHAG_PHOTO[key];
+    const ks = holidayKeys(holidaysOn(data, d), d); const k = ks.find(x => CHAG_PHOTO[x]);
+    return k ? CHAG_PHOTO[k] : null;
+  }
   function upcomingHoliday(data, t) {
     t = t || now();
     const n = +data.settings.holidayAheadDays || 0;
@@ -619,7 +629,7 @@
     defaultData, mergeDefaults, loadData, loadLocal, saveLocal,
     setSimulated, now, hm, pad, dateOnly, addDays, roundTime,
     zmanimFor, resolveTime, dayInfo, holyStatus, dayTypeFor, itemsForDate,
-    iluyForNow, iluyLine, hebDateText, nextYahrzeit, activeMessages, upcomingHoliday,
+    iluyForNow, iluyLine, hebDateText, nextYahrzeit, activeMessages, upcomingHoliday, chagPhotoFor,
     dayDetails, shabbatInfo, countdownNow, stripNikud, gematriya, chanukahCandles, haftaraFor, hebRef, isSummer
   };
 })(typeof window !== 'undefined' ? window : globalThis);

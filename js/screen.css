@@ -729,3 +729,16 @@ body.only-clock #bottom { display: none; }
 .pqtree .leaf .lc { right: 124px !important; }
 /* נר בלוחית הגדולה: שמאלה מהקישוט, עומד על המסגרת */
 .plaque .pl-candle { right: 186px !important; bottom: 0px !important; }
+/* תמונת חג אמיתית ברקע (Nano Banana 3) */
+.chag-photo { position: absolute; inset: -22px -44px -18px; background-size: cover; background-position: center; z-index: 0; }
+.chag-photo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,250,238,.10) 0%, rgba(30,20,8,.18) 70%, rgba(20,12,4,.38) 100%); }
+.screen:has(.chag-photo) > *:not(.chag-photo) { position: relative; z-index: 1; }
+.title.on-photo { color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,.65), 0 1px 3px rgba(0,0,0,.8); }
+.title.on-photo small { color: #ffe9a8; }
+.screen:has(.chag-photo) .panel { background: rgba(255,251,240,.86); backdrop-filter: blur(6px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.chag-side { position: absolute !important; top: 92px; bottom: 0; right: 0; width: 760px; display: flex; flex-direction: column; }
+.chag-side h3 { margin-bottom: 6px; }
+.chag-side .list-box { flex: 1; }
+.chag-end { text-align: center; font-size: 40px; color: #6b2a10; padding: 8px 0 2px; border-top: 2px solid #d9b45a; }
+.chag-end b { color: #1f3f8a; margin-right: 14px; }
+.screen:has(.chag-photo) .title { margin-right: 760px; margin-left: 0; }
