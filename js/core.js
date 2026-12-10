@@ -176,8 +176,10 @@
     // מג"א לפי "אור החיים": היום מעלות השחר (72 דק' זמניות לפני הנץ) עד צאת (72 דק' זמניות אחרי השקיעה)
     const alot72 = new Date(z.sunrise().getTime() - 72 * zmanit);
     const hourMGA = ((shkia.getTime() + 72 * zmanit) - alot72.getTime()) / 12;
+    // הנץ הנראה כמו בלוח "אור החיים" (עמודת ת"א): השמש 0.4° מעל האופק, בלי גובה המקום
+    const netzVisible = new Zmanim(gloc, d0, false).timeAtAngle(s.netzAngle == null ? -0.4 : +s.netzAngle, true);
     const res = {
-      alot: alot72, misheyakir: z.misheyakir(), netz: z.sunrise(),
+      alot: alot72, misheyakir: z.misheyakir(), netz: netzVisible,
       shma_mga: new Date(alot72.getTime() + 3 * hourMGA), shma_gra: z.sofZmanShma(),
       tfila_mga: new Date(alot72.getTime() + 4 * hourMGA), tfila_gra: z.sofZmanTfilla(),
       chatzot: z.chatzot(), mincha_g: z.minchaGedola(), mincha_k: z.minchaKetana(),
