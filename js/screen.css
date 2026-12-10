@@ -742,3 +742,21 @@ body.only-clock #bottom { display: none; }
 .chag-end { text-align: center; font-size: 40px; color: #6b2a10; padding: 8px 0 2px; border-top: 2px solid #d9b45a; }
 .chag-end b { color: #1f3f8a; margin-right: 14px; }
 .screen:has(.chag-photo) .title { margin-right: 760px; margin-left: 0; }
+/* הלוחית עם הזמנים גדולה יותר — היא העיקר, התמונה ברקע; גודל הכתב לפי מספר השורות */
+.chag-side { width: 1150px !important; top: 0 !important; }
+.screen:has(.chag-photo) .title { margin-right: 1150px !important; }
+.chag-side h3 { font-size: 60px !important; }
+.chag-side .rows li { padding-top: 0 !important; padding-bottom: 0 !important; }
+.chag-side.rows-1 .rows li, .chag-side.rows-2 .rows li, .chag-side.rows-3 .rows li, .chag-side.rows-4 .rows li { min-height: 120px; }
+.chag-side.rows-1 .nm, .chag-side.rows-2 .nm, .chag-side.rows-3 .nm, .chag-side.rows-4 .nm { font-size: 84px !important; }
+.chag-side.rows-1 .tm, .chag-side.rows-2 .tm, .chag-side.rows-3 .tm, .chag-side.rows-4 .tm { font-size: 96px !important; }
+.chag-side.rows-5 .nm { font-size: 76px !important; } .chag-side.rows-5 .tm { font-size: 86px !important; }
+.chag-side.rows-6 .nm { font-size: 68px !important; } .chag-side.rows-6 .tm { font-size: 78px !important; }
+.chag-side.rows-7 .nm { font-size: 60px !important; } .chag-side.rows-7 .tm { font-size: 68px !important; }
+.chag-side.rows-8 .nm, .chag-side.rows-9 .nm { font-size: 52px !important; } .chag-side.rows-8 .tm, .chag-side.rows-9 .tm { font-size: 60px !important; }
+.chag-end { font-size: 54px !important; }
+.chag-side .rows li .nm, .chag-side .rows li .tm { line-height: 1.12 !important; }
+.chag-side .rows li { min-height: 0; }
+.chag-side .list-box { display: flex; flex-direction: column; }
+.chag-side .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+.chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
