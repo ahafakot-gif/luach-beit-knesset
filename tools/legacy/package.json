@@ -1,0 +1,20 @@
+{
+  "name": "luach-legacy-build",
+  "private": true,
+  "description": "בונה גרסה למכשירים ישנים (אייפד ישן, ספארי ישן) לתוך js/legacy",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "autoprefixer": "^10.4.20",
+    "core-js": "^3.39.0",
+    "esbuild": "^0.24.0",
+    "postcss": "^8.4.49",
+    "regenerator-runtime": "^0.14.1",
+    "url-search-params-polyfill": "^8.2.5",
+    "whatwg-fetch": "^3.6.20"
+  }
+}

@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>לוח בית הכנסת — מסך</title>
-<link rel="stylesheet" href="js/screen.css">
+<!-- באייפד/אייפון: "הוסף למסך הבית" פותח את המסך על כל התצוגה, בלי שורת הכתובת של ספארי -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="לוח בית הכנסת">
+<script>
+/* מכשיר ישן (למשל אייפד 4 עם iOS 10) מקבל את הגרסה מ-js/legacy. מכשיר חדש — את הרגילה, בלי שינוי. */
+window.LUACH_LEGACY = (function () {
+  try { if (typeof Object.fromEntries !== 'function') return true; new Function('class A{#a=1;b=2;m(){return this.#a??this?.b}}'); return false; }
+  catch (e) { return true; }
+})();
+document.write('<link rel="stylesheet" href="js/' + (window.LUACH_LEGACY ? 'legacy/' : '') + 'screen.css">');
+</script>
 </head>
 <body>
 <div id="stage">
@@ -39,8 +51,12 @@
     <div class="cd-at" id="cdAt"></div>
   </div></div>
 </div>
-<script src="js/hebcal.min.js"></script>
-<script src="js/core.js"></script>
-<script src="js/screen.js"></script>
+<script>
+(function () {
+  var L = window.LUACH_LEGACY, d = L ? 'js/legacy/' : 'js/';
+  var files = (L ? ['polyfills.js', 'gap.js'] : []).concat(['hebcal.min.js', 'core.js', 'screen.js']);
+  for (var i = 0; i < files.length; i++) document.write('<script src="' + d + files[i] + '"><\/script>');
+})();
+</script>
 </body>
 </html>
