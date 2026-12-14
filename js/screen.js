@@ -216,7 +216,7 @@
 
   function screenPrayers(info) {
     const d = info.status.holy ? info.status.holyDate : info.t;
-    const pr = C.itemsForDate(data, 'prayers', d);
+    const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
     let ls = C.itemsForDate(data, 'lessons', d), lsTitle = 'שיעורי תורה', lsNote = '';
     // אין שיעור היום — מציגים את שיעורי השבוע (עם הימים)
     if (!ls.length && !info.status.holy) {

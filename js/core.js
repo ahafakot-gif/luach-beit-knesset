@@ -337,6 +337,23 @@
     };
   }
 
+
+  /* צום קל: תחילת הצום (עלות השחר) וסיום הצום (צאת הכוכבים, או "fast_end" מהלוח אם נכתב) */
+  const MINOR_FASTS = ['tevet10', 'esther', 'tamuz17', 'gedalia'];
+  function fastTimes(data, date) {
+    const d = dateOnly(date);
+    const keys = holidayKeys(holidaysOn(data, d), d);
+    if (!keys.some(k => MINOR_FASTS.includes(k))) return [];
+    const z = zmanimFor(data, d);
+    const pad2 = n => String(n).padStart(2, '0');
+    const ov = (global.__ZMO || {})[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`] || {};
+    let end = z.tzeit;
+    if (/^\d{1,2}:\d{2}$/.test(ov.fast_end || '')) { const [h, m] = ov.fast_end.split(':'); end = new Date(d); end.setHours(+h, +m, 0, 0); }
+    return [{ id: 'fast_s', name: 'תחילת הצום', desc: '', at: z.alot, weekdays: [] }, { id: 'fast_e', name: 'סיום הצום', desc: '', at: end, weekdays: [] }];
+  }
+  function withFast(data, date, items) {
+    return items.concat(fastTimes(data, date)).sort((a, b) => (a.at ? a.at.getTime() : 0) - (b.at ? b.at.getTime() : 0));
+  }
   function stripNikud(str) { return String(str || '').replace(/[֑-ׇ]/g, ''); }
 
   /* איזה "סוג יום" חל לתפילות לתאריך נתון */
@@ -501,7 +518,7 @@
         // לא מציגים אם החג כבר התחיל היום
         if (todayKeys.includes(keys[0])) return null;
         const name = stripNikud((ev.find(e => holidayKeys([e], d).length) || ev[0]).render('he')).replace(/:.*$/, '').replace(/\s*\d{4}\s*$/, '').trim();
-        return { date: d, key: keys[0], name, daysLeft: i, items: itemsForDate(data, 'prayers', d) };
+        return { date: d, key: keys[0], name, daysLeft: i, items: withFast(data, d, itemsForDate(data, 'prayers', d)) };
       }
     }
     return null;
@@ -644,7 +661,7 @@
     defaultData, mergeDefaults, loadData, loadLocal, saveLocal,
     setSimulated, now, hm, pad, dateOnly, addDays, roundTime,
     zmanimFor, resolveTime, dayInfo, holyStatus, dayTypeFor, itemsForDate,
-    iluyForNow, iluyLine, hebDateText, nextYahrzeit, activeMessages, upcomingHoliday, chagPhotoFor,
+    iluyForNow, iluyLine, hebDateText, nextYahrzeit, activeMessages, upcomingHoliday, chagPhotoFor, withFast, fastTimes,
     dayDetails, shabbatInfo, countdownNow, stripNikud, gematriya, chanukahCandles, haftaraFor, hebRef, isSummer
   };
 })(typeof window !== 'undefined' ? window : globalThis);
