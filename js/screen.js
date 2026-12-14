@@ -450,10 +450,14 @@
     let when = up.daysLeft === 1 ? 'מחר' : `בעוד ${up.daysLeft} ימים`;
     if (up.key === 'chanukah') when += ' · הדלקת נר ראשון בערב';
     const ph = C.chagPhotoFor(data, d, up.key);
+    // צום — לא "חג": כותרות משלו, ובצד זמני תחילת הצום וסיומו
+    const fast = ['tevet10', 'esther', 'tamuz17', 'gedalia', 'av9'].includes(up.key);
+    const tP = fast ? 'זמני התפילות בצום' : 'זמני התפילות בחג';
+    const tZ = fast ? 'זמני הצום' : 'זמני היום בחג';
     return (ph ? `<div class="chag-photo" style="background-image:url(img/chag/${ph}.jpg)"></div>` : '') + `<div class="title${ph ? ' on-photo' : ''}">${esc(up.name)}<small>${when} · ${esc(new C.H.HDate(d).renderGematriya(true))}</small></div>
-      ${ph ? `<div class="chag-side panel rows-${Math.min(up.items.length, 9)}"><h3>זמני התפילות בחג</h3>${rowsHtml(up.items)}</div>` : `<div class="cols two">
-        <div class="panel"><h3>זמני התפילות בחג</h3>${rowsHtml(up.items)}</div>
-        <div class="panel"><h3>זמני היום בחג</h3>${(() => { const z = C.zmanimFor(data, d); return `<div class="fit list-box"><ul class="rows"><li><span class="nm">הנץ החמה</span><span class="tm">${C.hm(z.netz)}</span></li><li><span class="nm">סו"ז ק"ש גר"א</span><span class="tm">${C.hm(z.shma_gra)}</span></li><li><span class="nm">שקיעה</span><span class="tm">${C.hm(z.shkia)}</span></li><li><span class="nm">צאת הכוכבים</span><span class="tm">${C.hm(z.tzeit)}</span></li></ul></div>`; })()}</div>
+      ${ph ? `<div class="chag-side panel rows-${Math.min(up.items.length, 9)}"><h3>${tP}</h3>${rowsHtml(up.items)}</div>` : `<div class="cols two">
+        <div class="panel"><h3>${tP}</h3>${rowsHtml(up.items)}</div>
+        <div class="panel"><h3>${tZ}</h3>${(() => { const z = C.zmanimFor(data, d); return `<div class="fit list-box"><ul class="rows">${fast && up.key !== 'av9' ? `<li><span class="nm">תחילת הצום</span><span class="tm">${C.hm(z.alot)}</span></li>` : ''}<li><span class="nm">הנץ החמה</span><span class="tm">${C.hm(z.netz)}</span></li><li><span class="nm">סו"ז ק"ש גר"א</span><span class="tm">${C.hm(z.shma_gra)}</span></li><li><span class="nm">שקיעה</span><span class="tm">${C.hm(z.shkia)}</span></li><li><span class="nm">${fast ? 'סיום הצום' : 'צאת הכוכבים'}</span><span class="tm">${C.hm(z.tzeit)}</span></li></ul></div>`; })()}</div>
       </div>`}`;
   }
 
