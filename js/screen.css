@@ -765,9 +765,40 @@ body.only-clock #bottom { display: none; }
 .chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
 
 /* מסך גבוה (אייפד 4:3): העץ גדל לגובה וממלא את המסך, הלוחיות והכתב גדולים יותר. בטלוויזיה אין שינוי */
-html.tall .tree-area.pqtree { height: calc(616px + var(--ex, 0px) * .8) !important; }
+html.tall .tree-area.pqtree { height: calc(616px + var(--ex, 0px) * .5) !important; }
 html.tall .pqtree .trunk { height: calc(700px * var(--ky, 1)); }
 html.tall .pqtree .leaf.pq { height: calc(120px * var(--ky, 1)) !important; }
 html.tall .pqtree .lf-name { font-size: calc(38px * var(--kf, 1)); height: calc(42px * var(--kf, 1)); }
 html.tall .pqtree .lf-par { font-size: calc(25px * var(--kf, 1)); height: calc(29px * var(--kf, 1)); }
 html.tall .pqtree .lf-date { font-size: calc(21px * var(--kf, 1)); height: calc(25px * var(--kf, 1)); }
+
+/* מסך גבוה: השלט התחתון גבוה ורחב יותר והשמות ממלאים אותו (גובה קבוע — גם לספארי ישן) */
+html.tall .plaque-wrap { height: calc(150px + var(--ex, 0px) * .3) !important; }
+html.tall .plaque { width: 1360px !important; height: 100%; }
+html.tall .plaque .pl-body { font-size: calc(70px + var(--ex, 0px) * .14); max-width: 1120px; height: calc(150px + var(--ex, 0px) * .3 - 24px) !important; }
+html.tall .plaque .pl-candle { zoom: .5 !important; }
+/* מסך גבוה: כתב גדול שרואים מרחוק */
+html.tall .title { font-size: 66px; }
+html.tall .panel h3 { font-size: 62px; }
+html.tall .list-box { font-size: 84px; }
+html.tall .rows li.subh span, html.tall .shab-day .rows li.subh span { font-size: .92em; }
+html.tall .shab-day .list-box { font-size: 90px; }
+html.tall .shab-day .panel h3 { font-size: 64px; height: 92px; }
+html.tall .rows .nm small { font-size: .9em; }
+html.tall .rows .nm em.inl { font-size: .68em; }
+/* זמני היום במסך גבוה: הזמנים למעלה לכל הרוחב, פרטי היום מתחת */
+html.tall .cols.zm { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 2.4fr) minmax(0, 1fr); }
+html.tall .zbox { font-size: 80px; }
+html.tall .zrows li { grid-template-columns: 1fr 5.4ch; }
+html.tall .zm .dbox { font-size: 60px; }
+html.tall .zm .dlist { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 70px; }
+html.tall .zm .dbox { display: flex; align-items: center; justify-content: center; }
+html.tall .zm .dlist { height: auto; width: 100%; }
+html.tall .rows li { padding-top: .05em; padding-bottom: .05em; }
+html.tall .rows .nm small { font-size: .78em; line-height: 1.05; white-space: normal; }
+html.tall .rows li, html.tall .rows .tm, html.tall .rows .nm { line-height: 1.08; }
+html.tall .cols.pray-even { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) !important; }
+html.tall .pray-even .list-box { font-size: 100px; }
+html.tall .pray-even .rows .nm em.inl { font-size: .58em; }
+html.tall .pray-even .rows .nm small { font-size: .56em; }
+html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
