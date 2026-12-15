@@ -405,7 +405,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 .shab-day .rows li { line-height: 1.12; padding: .06em .2em; }
 .shab-day .rows li.subh { padding: 0; line-height: 1; }
 .shab-day .rows li.subh span { font-size: .6em; }
-.shab-day .list-box ul.rows { min-height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
+.shab-day .list-box ul.rows { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.shab-day .list-box ul.rows::before, .shab-day .list-box ul.rows::after { content: ''; display: block; flex: none; }
 .shab-day .list-box { font-size: 80px; }
 .tree-area { height: 522px !important; }
 .plaque-wrap { height: 236px !important; }
@@ -490,7 +491,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 /* זמני היום — עמודת שעות קבועה, הכל מיושר */
 .zpanel { padding: 30px 40px !important; }
 .zbox { height: 100%; display: flex; grid-gap: 0; --lg-gap: 0; gap: 0; font-size: 62px; }
-.zrows { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.zrows { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.zrows::before, .zrows::after { content: ''; display: block; flex: none; }
 .zrows li { display: grid; grid-template-columns: 1fr 5.2ch; align-items: center; grid-column-gap: 20px; column-gap: 20px; padding: .1em .3em; border-bottom: 2px dotted rgba(138,100,22,.45); }
 .zrows li:last-child { border-bottom: 0; }
 .zrows .nm { font-weight: 900; white-space: nowrap; text-align: right; }
@@ -507,7 +509,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 #ticker .tk-gap { padding: 0 30px; color: #fff; }
 @keyframes tkmove { from { transform: translateX(calc(-1 * var(--tkw, 50%))); } to { transform: translateX(0); } }
 /* תפילות היום — כל השורות באותו גובה, מפוזרות שווה, הכל ישר */
-.pray-even .list-box ul.rows { min-height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
+.pray-even .list-box ul.rows { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.pray-even .list-box ul.rows::before, .pray-even .list-box ul.rows::after { content: ''; display: block; flex: none; }
 .pray-even .rows li { line-height: 1.15; padding: .08em .3em; }
 .pray-even .rows li .tm { min-width: 3.2em; text-align: left; }
 .pray-even .list-box { font-size: 76px; }
@@ -759,9 +762,14 @@ body.only-clock #bottom { display: none; }
 .chag-side .rows li .nm, .chag-side .rows li .tm { line-height: 1.12 !important; }
 .chag-side .rows li { min-height: 0; }
 .chag-side .list-box { display: flex; flex-direction: column; }
-.chag-side .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+.chag-side .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.chag-side .rows::before, .chag-side .rows::after { content: ''; display: block; flex: none; }
 .chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
 .aclock { width: 100%; }
+/* זמני היום: בספארי 10 גריד בתוך פלקס מקבל שורה בגובה כל הרשימה — כאן שורה בפלקס במקום גריד */
+.zrows li { display: flex; align-items: center; }
+.zrows li .nm { flex: 1 1 auto; min-width: 0; }
+.zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }

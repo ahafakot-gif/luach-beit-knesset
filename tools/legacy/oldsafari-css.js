@@ -1,4 +1,5 @@
-/* תחליפים לספארי 10 (אייפד 4): inset, gap בגריד, gap בפלקס ו-:has() (שני האחרונים בעזרת js/legacy/gap.js) */
+/* תחליפים לספארי 10 (אייפד 4): inset, gap בגריד, gap בפלקס, :has() (שני האחרונים בעזרת js/legacy/gap.js)
+   ו-space-evenly (ספארי 10 לא מכיר: space-between + שני אלמנטים ריקים לפני ואחרי) */
 module.exports = (opts = {}) => ({
   postcssPlugin: 'oldsafari-css',
   Once(root, { Rule, Declaration }) {
@@ -13,6 +14,15 @@ module.exports = (opts = {}) => ({
         d.cloneBefore({ prop: '--lg-gap', value: d.value, important: imp });
       } else if (d.prop === 'row-gap') {
         d.cloneBefore({ prop: 'grid-row-gap', value: d.value, important: imp });
+      } else if (d.prop === 'justify-content' && d.value === 'space-evenly') {
+        d.value = 'space-between';
+        const rule = d.parent;
+        if (rule.type === 'rule' && !rule._lgEven) {
+          rule._lgEven = true;
+          const sel = require('postcss').list.comma(rule.selector);
+          rule.after(new Rule({ selector: sel.map(x => x + '::before').concat(sel.map(x => x + '::after')).join(', '),
+            nodes: [new Declaration({ prop: 'content', value: "''" }), new Declaration({ prop: 'display', value: 'block' }), new Declaration({ prop: 'flex', value: 'none' })] }));
+        }
       } else if (d.prop === 'column-gap') {
         d.cloneBefore({ prop: 'grid-column-gap', value: d.value, important: imp });
       }

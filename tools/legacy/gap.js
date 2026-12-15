@@ -1,7 +1,9 @@
 /* גרסה לספארי ישן (אייפד 4, iOS 10): ספארי 10 לא מכיר gap בפלקס.
    הקובץ נטען רק במכשירים ישנים. הוא קורא את --lg-gap (נוסף ב-js/legacy/screen.css)
    ומוסיף שוליים לילדים, כמו ש-gap היה עושה.
-   וגם במקום :has(.x) — מוסיף מחלקה lg-has-x לכל ההורים של .x (הרשימה ב-LUACH_HAS). */
+   וגם במקום :has(.x) — מוסיף מחלקה lg-has-x לכל ההורים של .x (הרשימה ב-LUACH_HAS).
+   וגם: ספארי 10 לא נותן גובה קבוע לאלמנט שנמתח בפלקס או בגריד, ולכן הטקסט גולש ועולה אחד על השני.
+   כאן נועלים לכל אלמנט כזה את הגובה שלו בפיקסלים, מלמעלה למטה, ואז הקטנת הגופן (autofit) עובדת. */
 (function () {
   'use strict';
   var touched = [];
@@ -12,6 +14,66 @@
     el.style.setProperty(prop, (parseFloat(cur) || 0) + add + 'px', 'important');
     touched.push([el, prop]);
   }
+  var locked = [];
+  function isStretch(pcs, ecs) {
+    var a = ecs.alignSelf; if (a === 'auto' || a === 'normal' || a === '') a = pcs.alignItems;
+    return a === 'stretch' || a === 'normal' || a === '';
+  }
+  function lockOne(el, flexMain) {
+    var h = el.offsetHeight; if (!h) return;
+    el.style.setProperty('height', h + 'px', 'important');
+    if (flexMain) {
+      el.style.setProperty('flex-grow', '0', 'important'); el.style.setProperty('flex-shrink', '0', 'important');
+      el.style.setProperty('flex-basis', 'auto', 'important'); el.style.setProperty('min-height', '0', 'important');
+    }
+    el.setAttribute('data-lg-lock', '1');
+    locked.push(el);
+  }
+  function lockHeights(stage) {
+    for (var i = 0; i < locked.length; i++) {
+      var o = locked[i]; o.style.removeProperty('height'); o.style.removeProperty('flex-grow'); o.style.removeProperty('flex-shrink'); o.style.removeProperty('flex-basis'); o.style.removeProperty('min-height'); o.removeAttribute('data-lg-lock'); o.style.removeProperty('grid-template-rows');
+    }
+    locked = [];
+    var els = stage.querySelectorAll('*');
+    for (i = 0; i < els.length; i++) {
+      var el = els[i], p = el.parentElement; if (!p) continue;
+      var ecs = getComputedStyle(el);
+      if (ecs.display === 'none' || ecs.position === 'fixed') continue;
+      var pLocked = p === stage || p.getAttribute('data-lg-lock') === '1';
+      if (ecs.position === 'absolute') {
+        // אלמנט עם top וגם bottom — הגובה שלו ידוע, אז נועלים אותו
+        if (pLocked && ecs.top !== 'auto' && ecs.bottom !== 'auto' && el.style.height === '') lockOne(el, false);
+        continue;
+      }
+      var pcs = getComputedStyle(p), pd = pcs.display;
+      if (pd === 'flex' || pd === 'inline-flex') {
+        if (pcs.flexDirection.indexOf('column') === 0) {
+          if (parseFloat(ecs.flexGrow) > 0 && pLocked) lockOne(el, true);
+        } else if (pLocked && pcs.flexWrap === 'nowrap' && isStretch(pcs, ecs)) lockOne(el, false);
+      } else if ((pd === 'grid' || pd === 'inline-grid') && pLocked && isStretch(pcs, ecs)) {
+        var rows = (pcs.gridTemplateRows || '').trim().split(/\s+/);
+        if (rows.length === 1) {
+          var ph = p.clientHeight - (parseFloat(pcs.paddingTop) || 0) - (parseFloat(pcs.paddingBottom) || 0);
+          if (ph > 0) { p.style.setProperty('grid-template-rows', ph + 'px', 'important'); locked.push(p); }
+          lockOne(el, false);
+        }
+      }
+    }
+  }
+  // גלישה שמאלה: ספארי ישן לא סופר אותה ב-scrollWidth כשהכיוון מימין לשמאל
+  window.lgOverLeft = function (el) {
+    var r = el.getBoundingClientRect(), sc = el.offsetWidth ? r.width / el.offsetWidth : 1;
+    var left = r.left + (parseFloat(getComputedStyle(el).borderLeftWidth) || 0) * sc - 2 * sc;
+    var all = el.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+      var q = all[i].getBoundingClientRect();
+      if (q.width && q.left < left) {
+        var pos = getComputedStyle(all[i]).position;
+        if (pos !== 'absolute' && pos !== 'fixed') return true;
+      }
+    }
+    return false;
+  };
   var HAS = window.LUACH_HAS || [];
   function markHas(stage) {
     for (var h = 0; h < HAS.length; h++) {
@@ -56,6 +118,7 @@
       var prop = col ? (rev ? 'margin-bottom' : 'margin-top') : ((rtl !== rev) ? 'margin-right' : 'margin-left');
       for (var j = 1; j < kids.length; j++) setAdd(kids[j], prop, gap);
     }
+    lockHeights(stage);
   }
   var pending = false;
   function soon() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; run(); }); }
@@ -68,7 +131,10 @@
       }
     }).observe(stage, { childList: true, subtree: true });
     window.addEventListener('resize', soon);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+    // אחרי שהגופנים נטענו — שוב רווחים, גבהים והתאמת גופן
+    function again() { run(); if (window.lgAutofit) requestAnimationFrame(function () { window.lgAutofit(); }); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    window.addEventListener('load', function () { setTimeout(again, 300); });
     run();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -1,3 +1,7 @@
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
 .aclock { width: 100%; }
+/* זמני היום: בספארי 10 גריד בתוך פלקס מקבל שורה בגובה כל הרשימה — כאן שורה בפלקס במקום גריד */
+.zrows li { display: flex; align-items: center; }
+.zrows li .nm { flex: 1 1 auto; min-width: 0; }
+.zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }

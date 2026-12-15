@@ -29,6 +29,16 @@ const bigintToCall = ({ types: t }) => ({ visitor: { BigIntLiteral(p) { p.replac
       if (!re.test(src)) throw new Error('hebcal: Temporal install line not found — check the legacy build');
       src = src.replace(re, 'globalThis.Temporal||($1);');
     }
+    if (f === 'screen.js') {
+      // בספארי ישן טקסט שגולש שמאלה (מימין לשמאל) לא נספר ב-scrollWidth — בודקים גם את זה (lgOverLeft ב-gap.js)
+      const s0 = 'el.scrollWidth > el.clientWidth + 2';
+      if (src.split(s0).length !== 2) throw new Error('screen.js: autofit overflow check not found — check the legacy build');
+      src = src.replace(s0, '(' + s0 + ' || (window.lgOverLeft && window.lgOverLeft(el)))');
+      // אחרי שהגופנים נטענים (באייפד ישן זה לוקח זמן) — gap.js מריץ שוב את התאמת הגופן
+      const s1 = '  /* ---------- כותרת ---------- */';
+      if (src.split(s1).length !== 2) throw new Error('screen.js: header marker not found — check the legacy build');
+      src = src.replace(s1, '  window.lgAutofit = autofit;\n' + s1);
+    }
     const out = babel.transformSync(src, { babelrc: false, configFile: false, compact: true, comments: false, sourceType: 'script',
       presets: [['@babel/preset-env', { targets: TARGETS, modules: false, bugfixes: true }]], plugins: [bigintToCall] }).code;
     fs.writeFileSync(path.join(OUT, f), out);
