@@ -74,20 +74,23 @@
   function renderHeader(info) {
     const s = data.settings;
     const logo = $('logo');
-    if (s.logo) { logo.src = s.logo; logo.hidden = false; } else logo.hidden = true;
+    if (s.logo) { if (logo.getAttribute('src') !== s.logo) logo.src = s.logo; logo.hidden = false; } else logo.hidden = true;
     // ימין: שם בית הכנסת + רב בית הכנסת (השם בצהוב, התואר בלבן)
     const rl = String(s.rightText || '').split('\n').map(x => x.trim()).filter(Boolean);
     const rav = rl.length ? rl[rl.length - 1] : '';
     const ravHtml = rav ? esc(rav).replace(/^((?:בראשות\s+)?(?:הרב הגאון|הגאון|הרב)?)\s*(.*?)\s*(שליט(?:&quot;|״|")א|זצ(?:&quot;|״|")ל|הי(?:&quot;|״|")ו)?$/, (m0, a, b, c) => `${a ? `<span class="w">${a}</span> ` : ''}<span class="g">${b}</span>${c ? ` <span class="w">${c}</span>` : ''}`) : '';
-    $('shulName').innerHTML = `<div class="fl fl-main">${esc(s.name || '')}</div>` + (rl.length > 1 ? `<div class="fl-sub">${esc(rl.slice(0, -1).join(' ').replace(/:?\s*$/, '').replace(/^(?!בראשות$)(.+)$/, '$1:'))}</div>` : '') + (rav ? `<div class="fl fl-rav">${ravHtml}</div>` : '');
-    $('rightText').textContent = '';
+    let ch0 = false;
+    // מחליפים רק כשהתוכן באמת השתנה. אחרת הגודל המותאם נמחק בכל מעבר מסך, ובאייפד הישן רואים לרגע כותרת גדולה ושבורה
+    const put = (el, html, txt) => { if (!el || el._h === html) return; el._h = html; if (txt) el.textContent = html; else el.innerHTML = html; ch0 = true; };
+    put($('shulName'), `<div class="fl fl-main">${esc(s.name || '')}</div>` + (rl.length > 1 ? `<div class="fl-sub">${esc(rl.slice(0, -1).join(' ').replace(/:?\s*$/, '').replace(/^(?!בראשות$)(.+)$/, '$1:'))}</div>` : '') + (rav ? `<div class="fl fl-rav">${ravHtml}</div>` : ''));
+    put($('rightText'), '', true);
     // שמאל: הקדשת המסך — שתי שורות באותו רוחב
-    $('leftText').innerHTML = String(s.leftText || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<div class="fl">${esc(x)}</div>`).join('');
+    put($('leftText'), String(s.leftText || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<div class="fl">${esc(x)}</div>`).join(''));
     const g = info.t;
-    $('dateLine').textContent = `${info.weekdayName} · ${info.hebDate} · ${C.pad(g.getDate())}/${C.pad(g.getMonth() + 1)}/${g.getFullYear()}`;
+    put($('dateLine'), `${info.weekdayName} · ${info.hebDate} · ${C.pad(g.getDate())}/${C.pad(g.getMonth() + 1)}/${g.getFullYear()}`, true);
     const ch = C.chanukahCandles(data, info.t);
     const events = info.eventNames.map(n => /^(ערב )?חנוכה/.test(n) && ch ? 'חנוכה · ' + ch.label : n);
-    $('parashaLine').innerHTML = [info.parasha, C.haftaraFor(data, info.t)].concat(events).filter(Boolean).map(esc).join('<span class="sep"> · </span>');
+    put($('parashaLine'), [info.parasha, C.haftaraFor(data, info.t)].concat(events).filter(Boolean).map(esc).join('<span class="sep"> · </span>'));
     // פס תחתון: זמני התפילות של היום רצים משמאל לימין, ואחריהם פרטי היום
     let pr = [];
     try { pr = C.itemsForDate(data, 'prayers', info.t).filter(p => p.at).sort((a, b) => a.at - b.at).map(p => `${p.name}${p.desc && p.desc.length < 14 ? ' (' + p.desc + ')' : ''} ${C.hm(p.at)}`); } catch (e) { }
@@ -99,7 +102,8 @@
       T.dataset.txt = tk;
       tickerBuild(T, `<span class="tk-item">${esc(tk)}</span><span class="tk-gap">◆</span>`);
     }
-    requestAnimationFrame(fitHeaderLines);
+    // מתאימים מיד, באותו רגע, לפני שהדפדפן מצייר (באייפד הישן requestAnimationFrame מגיע לפעמים אחרי ציור)
+    if (ch0) fitHeaderLines();
   }
   // בורחת השורה התחתונה: יחידה שרוחבה לפחות כרוחב הפס, פעמיים, וזזה בדיוק ביחידה אחת בכל סיבוב —
   // כך אין אף פעם חור או קפיצה. מודדים שוב כשהגופנים נטענים ובסוף כל סיבוב.
@@ -173,6 +177,7 @@
   }
   // אחרי שהגופנים נטענו — למדוד שוב
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHeaderLines());
+  addEventListener('load', () => setTimeout(fitHeaderLines, 300));
   setInterval(() => { try { fitHeaderLines(); } catch (e) { } }, 15000);
   function tickClock() {
     const t = C.now();
