@@ -74,6 +74,27 @@
     }
     return false;
   };
+  // ספארי 10 באייפד: עמודת גריד נמתחת לפי התוכן (גם עם minmax(0,1fr)), ואז כרטיס עולה על השכן או יוצא מהמסך,
+  // והטקסט בפנים "לא גולש" — לכן בודקים גם אם הכרטיס חורג מהמסך או נוגע בכרטיס שלידו
+  window.lgOverOut = function (el) {
+    var stage = document.getElementById('stage'); if (!stage) return false;
+    var sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.left < sr.left - 1 || r.right > sr.right + 1) return true;
+    for (var a = el; a && a.parentElement && a !== stage; a = a.parentElement) {
+      var pd = getComputedStyle(a.parentElement).display;
+      if (pd !== 'grid' && pd !== 'inline-grid') continue;
+      var ar = a.getBoundingClientRect();
+      if (ar.left < sr.left - 1 || ar.right > sr.right + 1) return true;
+      for (var b = a.parentElement.firstElementChild; b; b = b.nextElementSibling) {
+        if (b === a || getComputedStyle(b).position === 'absolute') continue;
+        var br = b.getBoundingClientRect();
+        if (!br.width || !br.height) continue;
+        var ox = Math.min(ar.right, br.right) - Math.max(ar.left, br.left), oy = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+        if (ox > 2 && oy > 2) return true;
+      }
+    }
+    return false;
+  };
   var HAS = window.LUACH_HAS || [];
   function markHas(stage) {
     for (var h = 0; h < HAS.length; h++) {

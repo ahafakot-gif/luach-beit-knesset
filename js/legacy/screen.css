@@ -6,6 +6,9 @@
 @font-face { font-family: Frank; src: url(../../fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format('woff2'); font-weight: 700; }
 @font-face { font-family: Frank; src: url(../../fonts/frank-ruhl-libre-hebrew-900-normal.woff2) format('woff2'); font-weight: 900; }
 
+/* ספארי באייפד/אייפון מגדיל טקסט לבד כשהמסך לרוחב — כאן מבטלים, כדי שהגדלים יהיו בדיוק כמו שתוכנן */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 :root {
   --blue: #123a7a; --blue2: #0b2a5e; --blue3: #1d4f9c;
   --gold: #c8992f; --gold2: #f0d27a; --gold3: #8a6416;
@@ -773,3 +776,5 @@ body.only-clock #bottom { display: none; }
 .zrows li { display: flex; align-items: center; }
 .zrows li .nm { flex: 1 1 auto; min-width: 0; }
 .zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }
+/* ספארי 10 באייפד: כרטיס בגריד לא יהיה רחב מהעמודה שלו (אחרת הכרטיסים עולים זה על זה ויוצאים מהמסך) */
+.cols > * { min-width: 0; }

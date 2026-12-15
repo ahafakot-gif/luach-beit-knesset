@@ -33,7 +33,7 @@ const bigintToCall = ({ types: t }) => ({ visitor: { BigIntLiteral(p) { p.replac
       // בספארי ישן טקסט שגולש שמאלה (מימין לשמאל) לא נספר ב-scrollWidth — בודקים גם את זה (lgOverLeft ב-gap.js)
       const s0 = 'el.scrollWidth > el.clientWidth + 2';
       if (src.split(s0).length !== 2) throw new Error('screen.js: autofit overflow check not found — check the legacy build');
-      src = src.replace(s0, '(' + s0 + ' || (window.lgOverLeft && window.lgOverLeft(el)))');
+      src = src.replace(s0, '(' + s0 + ' || (window.lgOverLeft && window.lgOverLeft(el)) || (window.lgOverOut && window.lgOverOut(el)))');
       // אחרי שהגופנים נטענים (באייפד ישן זה לוקח זמן) — gap.js מריץ שוב את התאמת הגופן
       const s1 = '  /* ---------- כותרת ---------- */';
       if (src.split(s1).length !== 2) throw new Error('screen.js: header marker not found — check the legacy build');

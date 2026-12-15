@@ -5,3 +5,5 @@
 .zrows li { display: flex; align-items: center; }
 .zrows li .nm { flex: 1 1 auto; min-width: 0; }
 .zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }
+/* ספארי 10 באייפד: כרטיס בגריד לא יהיה רחב מהעמודה שלו (אחרת הכרטיסים עולים זה על זה ויוצאים מהמסך) */
+.cols > * { min-width: 0; }
