@@ -178,6 +178,9 @@ window.LUACH_HAS=["chag-photo"];
       if (skipObs) { skipObs = false; return; }
       for (var i = 0; i < list.length; i++) {
         var a = list[i].addedNodes;
+        // החלפת שם בתוך עלה או בשלט — התיבה בגודל קבוע, אין מה לסדר מחדש. זה חוסך עבודה כבדה לאייפד הישן
+        var tg = list[i].target;
+        if (tg && tg.closest && tg.closest('.lt, .pl-body')) continue;
         for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }
       }
     }).observe(stage, { childList: true, subtree: true });

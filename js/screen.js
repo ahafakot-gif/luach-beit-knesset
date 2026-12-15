@@ -26,10 +26,11 @@
     // כמה גובה נוסף יש למסך הגבוה — לפי זה העץ גדל לגובה (בטלוויזיה 0)
     const ex = H - 1080;
     st.style.setProperty('--ex', ex + 'px');
-    // העץ מקבל חצי מהגובה הנוסף, השלט התחתון שליש — כך גם השמות בשלט גדולים
-    const ky = (616 + ex * .5) / 616;
+    // העץ מקבל את רוב הגובה הנוסף (השלט התחתון נשאר בגודל של הטלוויזיה) — כך אין רווח ריק מתחת לעץ
+    const ky = (616 + ex * .8) / 616;
     st.style.setProperty('--ky', ky.toFixed(4));
-    st.style.setProperty('--kf', Math.min(1.4, ky * 1.12).toFixed(4));
+    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה העלה (120 כפול ky, פחות הריפוד)
+    st.style.setProperty('--kf', Math.max(1, Math.min(1.55, (120 * ky - 22) / 96)).toFixed(4));
     st.style.setProperty('--lw', ex > 0 ? '44px' : '0px'); // במסך גבוה הלוחיות רחבות יותר
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
@@ -50,12 +51,18 @@
   }, 110);
   // הקטנת גופן אוטומטית אם רשימה ארוכה לא נכנסת
   function autofit(root) {
-    ((root && root.querySelectorAll) ? root : document).querySelectorAll('.fit').forEach(el => {
-      let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize);
-      el.dataset.fs = fs; el.style.fontSize = fs + 'px';
-      let guard = 0;
+    // קודם קוראים את כל הגדלים, אחר כך כותבים, ורק אז מודדים — כך הדפדפן מסדר את המסך פעם אחת ולא עשרות פעמים
+    const els = Array.prototype.slice.call(((root && root.querySelectorAll) ? root : document).querySelectorAll('.fit'));
+    const sizes = els.map(el => parseFloat(el.dataset.fs || getComputedStyle(el).fontSize));
+    els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
+    const over = el => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+    els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
-      while ((el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) && fs > mn && guard++ < 80) { fs -= 2; el.style.fontSize = fs + 'px'; }
+      if (sizes[i] <= mn || !over(el)) return;
+      // חיפוש בינארי של הגודל הגדול ביותר שנכנס — כמה מדידות במקום עשרות
+      let lo = mn, hi = sizes[i];
+      while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (mid <= lo) break; el.style.fontSize = mid + 'px'; if (over(el)) hi = mid; else lo = mid; }
+      el.style.fontSize = lo + 'px';
     });
   }
 
@@ -353,11 +360,19 @@
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
       `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
     // רק השמות מתחלפים — הנרות נשארים דולקים
-    const swapNames = list => document.querySelectorAll('.leaves .leaf').forEach((lf, i) => {
-      const t = lf.querySelector('.lt'); t.classList.remove('fadein'); t.classList.add('fadeout');
-      setTimeout(() => { t.innerHTML = leafText(list[i]); autofit(t); t.classList.remove('fadeout'); void t.offsetWidth; t.classList.add('fadein');
-        lf.style.visibility = list[i] ? '' : 'hidden'; }, 450);
-    });
+    // כל העלים מתחלפים יחד ברגע אחד: מחליפים את כל הטקסטים, מתאימים גופן פעם אחת, ואז מציגים
+    const swapNames = list => {
+      const lfs = Array.prototype.slice.call(document.querySelectorAll('.leaves .leaf'));
+      if (!lfs.length) return;
+      lfs.forEach(lf => { const t = lf.querySelector('.lt'); t.classList.remove('fadein'); t.classList.add('fadeout'); });
+      setTimeout(() => {
+        const box = document.querySelector('.leaves'); if (!box || !box.contains(lfs[0])) return;
+        lfs.forEach((lf, i) => { lf.querySelector('.lt').innerHTML = leafText(list[i]); lf.style.visibility = list[i] ? '' : 'hidden'; });
+        autofit(box);
+        const tx = lfs.map(lf => lf.querySelector('.lt'));
+        tx.forEach(t => t.classList.remove('fadeout')); void box.offsetWidth; tx.forEach(t => t.classList.add('fadein'));
+      }, 300);
+    };
     // כל עמוד מלא (14 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
@@ -367,8 +382,9 @@
       : `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
     let pi = 0, fi = 0;
     subTimer = setInterval(() => {
-      if (featured.length > 1) { fi = (fi + 1) % featured.length; const w = document.querySelector('.plaque .pl-body'); if (w) { w.classList.remove('fadein'); w.classList.add('fadeout'); setTimeout(() => { w.innerHTML = plaque(featured[fi]); delete w.dataset.fs; autofit(w.parentNode); w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein'); }, 450); } }
-      if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; swapNames(pages[pi]); autofit(document.querySelector('.leaves')); }
+      if (featured.length > 1) { fi = (fi + 1) % featured.length; const w = document.querySelector('.plaque .pl-body'); if (w) { w.classList.remove('fadein'); w.classList.add('fadeout'); setTimeout(() => { w.innerHTML = plaque(featured[fi]); delete w.dataset.fs; autofit(w.parentNode); w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein'); }, 300); } }
+      // העלים מתחלפים באמצע בין שתי החלפות של השלט התחתון — לא באותו רגע, כדי שלא יהיה עומס
+      if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
     }, swap);
     return `<div class="iluy-tree">
         <div class="tree-area pqtree"><img class="trunk" src="img/trunk.svg" alt=""><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
