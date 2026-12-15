@@ -90,13 +90,49 @@
     const T = $('ticker');
     if (T.dataset.txt !== tk) {
       T.dataset.txt = tk;
-      const one = `<span class="tk-item">${esc(tk)}</span><span class="tk-gap">◆</span>`;
-      T.innerHTML = `<div class="tk-run">${one}${one}</div>`;
-      const run = T.firstChild;
-      requestAnimationFrame(() => { const w = run.scrollWidth / 2; run.style.setProperty('--tkw', w + 'px'); run.style.animationDuration = Math.max(30, w / 60) + "s"; });
+      tickerBuild(T, `<span class="tk-item">${esc(tk)}</span><span class="tk-gap">◆</span>`);
     }
     requestAnimationFrame(fitHeaderLines);
   }
+  // בורחת השורה התחתונה: יחידה שרוחבה לפחות כרוחב הפס, פעמיים, וזזה בדיוק ביחידה אחת בכל סיבוב —
+  // כך אין אף פעם חור או קפיצה. מודדים שוב כשהגופנים נטענים ובסוף כל סיבוב.
+  let tkN = 0;
+  function tickerBuild(T, one) {
+    T._tkOne = one;
+    T.innerHTML = `<div class="tk-run"><span class="tk-u">${one}</span></div>`;
+    const w1 = T.firstChild.firstChild.offsetWidth || 1;
+    const k = Math.max(1, Math.ceil((T.clientWidth + 2) / w1));
+    T._tkK = k;
+    const unit = `<span class="tk-u">${one.repeat(k)}</span>`;
+    T.innerHTML = `<div class="tk-run">${unit}${unit}</div>`;
+    tickerAnim(T);
+  }
+  function tickerAnim(T) {
+    const run = T.firstChild; if (!run) return;
+    const W = run.firstChild.offsetWidth; if (!W) return;
+    T._tkW = W;
+    const name = 'tkm' + (++tkN);
+    let st = document.getElementById('tkstyle');
+    if (!st) { st = document.createElement('style'); st.id = 'tkstyle'; document.head.appendChild(st); }
+    st.textContent = `@keyframes ${name} { from { -webkit-transform: translateX(${-W}px); transform: translateX(${-W}px); } to { -webkit-transform: translateX(0); transform: translateX(0); } }
+@-webkit-keyframes ${name} { from { -webkit-transform: translateX(${-W}px); } to { -webkit-transform: translateX(0); } }`;
+    const a = `${name} ${(Math.max(30, W / 60)).toFixed(2)}s linear infinite`;
+    run.style.webkitAnimation = a; run.style.animation = a;
+  }
+  function tickerCheck() {
+    const T = $('ticker'); if (!T || !T.firstChild || !T._tkOne) return;
+    const run = T.firstChild, W = run.firstChild.offsetWidth;
+    const w1 = W / (T._tkK || 1);
+    if (Math.ceil((T.clientWidth + 2) / w1) > (T._tkK || 1)) { tickerBuild(T, T._tkOne); return; }
+    if (Math.abs(W - (T._tkW || 0)) > .5) tickerAnim(T);
+  }
+  (function () {
+    const T = $('ticker'); if (!T) return;
+    const it = e => { if (e.target && e.target.classList && e.target.classList.contains('tk-run')) tickerCheck(); };
+    T.addEventListener('animationiteration', it); T.addEventListener('webkitAnimationIteration', it);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(tickerCheck, 50));
+    window.addEventListener('load', () => setTimeout(tickerCheck, 300));
+  })();
   // כל השורות בצד באותו רוחב
   function fitHeaderLines() {
     const pl = $('parashaLine'); pl.style.fontSize = ''; pl.style.whiteSpace = 'nowrap';
@@ -315,7 +351,7 @@
       return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim())}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())} ז"ל</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
-      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${(side === 'r') === (x < 400) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
+      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
     // רק השמות מתחלפים — הנרות נשארים דולקים
     const swapNames = list => document.querySelectorAll('.leaves .leaf').forEach((lf, i) => {
       const t = lf.querySelector('.lt'); t.classList.remove('fadein'); t.classList.add('fadeout');

@@ -510,6 +510,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 #ticker .tk-run { display: inline-flex; flex: none; white-space: nowrap; animation: tkmove 40s linear infinite; will-change: transform; }
 #ticker .tk-item { direction: rtl; unicode-bidi: -webkit-isolate; unicode-bidi: isolate; padding: 0 30px; }
 #ticker .tk-gap { padding: 0 30px; color: #fff; }
+#ticker .tk-u { display: inline-flex; flex: none; white-space: nowrap; }
 @keyframes tkmove { from { transform: translateX(calc(-1 * var(--tkw, 50%))); } to { transform: translateX(0); } }
 /* תפילות היום — כל השורות באותו גובה, מפוזרות שווה, הכל ישר */
 .pray-even .list-box ul.rows { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
@@ -778,10 +779,12 @@ html.tall .pqtree .lf-par { font-size: calc(25px * var(--kf, 1)); height: calc(2
 html.tall .pqtree .lf-date { font-size: calc(21px * var(--kf, 1)); height: calc(25px * var(--kf, 1)); }
 
 /* מסך גבוה: השלט התחתון גבוה ורחב יותר והשמות ממלאים אותו (גובה קבוע — גם לספארי ישן) */
-html.tall .plaque-wrap { height: calc(150px + var(--ex, 0px) * .3) !important; }
-html.tall .plaque { width: 1360px !important; height: 100%; }
-html.tall .plaque .pl-body { font-size: calc(70px + var(--ex, 0px) * .14); max-width: 1120px; height: calc(150px + var(--ex, 0px) * .3 - 24px) !important; }
-html.tall .plaque .pl-candle { zoom: .5 !important; }
+/* השלט התחתון בגודל הקודם, רק השמות בתוכו גדולים וממלאים אותו */
+html.tall .plaque { height: 150px; }
+html.tall .plaque .pl-body { font-size: 86px; max-width: 800px; height: 134px !important; }
+html.tall .plaque .pl-lead { font-size: .4em; line-height: 1.05; margin: 0; }
+html.tall .plaque .pl-name { line-height: 1; }
+html.tall .plaque .pl-date { font-size: .4em; line-height: 1.1; }
 /* מסך גבוה: כתב גדול שרואים מרחוק */
 html.tall .title { font-size: 66px; }
 html.tall .panel h3 { font-size: 62px; }
