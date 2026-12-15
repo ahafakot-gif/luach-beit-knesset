@@ -763,3 +763,11 @@ body.only-clock #bottom { display: none; }
 .chag-side .list-box { display: flex; flex-direction: column; }
 .chag-side .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
 .chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
+
+/* מסך גבוה (אייפד 4:3): העץ גדל לגובה וממלא את המסך, הלוחיות והכתב גדולים יותר. בטלוויזיה אין שינוי */
+html.tall .tree-area.pqtree { height: calc(616px + var(--ex, 0px) * .8) !important; }
+html.tall .pqtree .trunk { height: calc(700px * var(--ky, 1)); }
+html.tall .pqtree .leaf.pq { height: calc(120px * var(--ky, 1)) !important; }
+html.tall .pqtree .lf-name { font-size: calc(38px * var(--kf, 1)); height: calc(42px * var(--kf, 1)); }
+html.tall .pqtree .lf-par { font-size: calc(25px * var(--kf, 1)); height: calc(29px * var(--kf, 1)); }
+html.tall .pqtree .lf-date { font-size: calc(21px * var(--kf, 1)); height: calc(25px * var(--kf, 1)); }

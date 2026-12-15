@@ -16,6 +16,8 @@ window.LUACH_HAS=["chag-photo"];
     touched.push([el, prop]);
   }
   var locked = [];
+  // מסך שנעלם עכשיו (lg-out) — לא נוגעים בו, כדי שלא יזוז בזמן שהוא נעלם
+  function inOut(el) { for (var a = el; a; a = a.parentElement) if (a.classList && a.classList.contains('lg-out')) return true; return false; }
   function isStretch(pcs, ecs) {
     var a = ecs.alignSelf; if (a === 'auto' || a === 'normal' || a === '') a = pcs.alignItems;
     return a === 'stretch' || a === 'normal' || a === '';
@@ -31,13 +33,16 @@ window.LUACH_HAS=["chag-photo"];
     locked.push(el);
   }
   function lockHeights(stage) {
+    var keep = [];
     for (var i = 0; i < locked.length; i++) {
+      if (inOut(locked[i])) { keep.push(locked[i]); continue; }
       var o = locked[i]; o.style.removeProperty('height'); o.style.removeProperty('flex-grow'); o.style.removeProperty('flex-shrink'); o.style.removeProperty('flex-basis'); o.style.removeProperty('min-height'); o.removeAttribute('data-lg-lock'); o.style.removeProperty('grid-template-rows');
     }
-    locked = [];
+    locked = keep;
     var els = stage.querySelectorAll('*');
     for (i = 0; i < els.length; i++) {
       var el = els[i], p = el.parentElement; if (!p) continue;
+      if (el.classList.contains('lg-out')) { i += el.getElementsByTagName('*').length; continue; }
       var ecs = getComputedStyle(el);
       if (ecs.display === 'none' || ecs.position === 'fixed') continue;
       var pLocked = p === stage || p.getAttribute('data-lg-lock') === '1';
@@ -107,13 +112,16 @@ window.LUACH_HAS=["chag-photo"];
   }
   function run() {
     var i;
-    for (i = 0; i < touched.length; i++) touched[i][0].style.removeProperty(touched[i][1]);
-    touched = [];
+    var keepT = [];
+    for (i = 0; i < touched.length; i++) { if (inOut(touched[i][0])) keepT.push(touched[i]); else touched[i][0].style.removeProperty(touched[i][1]); }
+    touched = keepT;
     var stage = document.getElementById('stage'); if (!stage) return;
     markHas(stage);
     var els = stage.querySelectorAll('*');
     for (i = 0; i < els.length; i++) {
-      var el = els[i], cs = getComputedStyle(el);
+      var el = els[i];
+      if (el.classList.contains('lg-out')) { i += el.getElementsByTagName('*').length; continue; }
+      var cs = getComputedStyle(el);
       if (cs.display !== 'flex' && cs.display !== 'inline-flex') continue;
       var g = (cs.getPropertyValue('--lg-gap') || '').trim();
       if (!g || g === 'none') continue;
@@ -142,11 +150,32 @@ window.LUACH_HAS=["chag-photo"];
     }
     lockHeights(stage);
   }
-  var pending = false;
+  var pending = false, skipObs = false;
+  // מעבר בין מסכים: הישן נעלם (0.45 שנ'), החדש נבנה מיד אבל שקוף — רווחים, גבהים וגודל גופן מסודרים
+  // לפני שהוא מצויר — ואז הוא מופיע. כך לא רואים טקסט שקופץ ומסתדר.
+  window.lgSwap = function (main, html, fit) {
+    var olds = main.querySelectorAll('.screen'), had = false;
+    for (var i = 0; i < olds.length; i++) {
+      var o = olds[i];
+      if (o.classList.contains('lg-out')) { o.parentNode.removeChild(o); continue; }
+      had = true;
+      var ids = o.querySelectorAll('[id]'); for (var j = 0; j < ids.length; j++) ids[j].removeAttribute('id');
+      o.classList.remove('lg-in'); o.classList.remove('lg-late'); o.classList.remove('entering'); o.classList.add('lg-out');
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1000); })(o);
+    }
+    var d = document.createElement('div');
+    d.className = 'screen lg-in' + (had ? ' lg-late' : '');
+    d.innerHTML = html;
+    skipObs = true;
+    main.appendChild(d);
+    run();
+    fit(d);
+  };
   function soon() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; run(); }); }
   function start() {
     var stage = document.getElementById('stage'); if (!stage) return;
     new MutationObserver(function (list) {
+      if (skipObs) { skipObs = false; return; }
       for (var i = 0; i < list.length; i++) {
         var a = list[i].addedNodes;
         for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }

@@ -23,6 +23,11 @@
     if (TALL && innerWidth / innerHeight < 1.7) H = Math.min(1440, Math.round(1920 * innerHeight / innerWidth));
     st.style.height = H + 'px';
     document.documentElement.classList.toggle('tall', H > 1080);
+    // כמה גובה נוסף יש למסך הגבוה — לפי זה העץ גדל לגובה (בטלוויזיה 0)
+    const ex = H - 1080;
+    st.style.setProperty('--ex', ex + 'px');
+    st.style.setProperty('--ky', ((616 + ex * .8) / 616).toFixed(4));
+    st.style.setProperty('--kf', Math.min(1.35, (616 + ex * .8) / 616).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -307,7 +312,7 @@
       return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim())}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())} ז"ל</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
-      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:${y}px;width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
+      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
     // רק השמות מתחלפים — הנרות נשארים דולקים
     const swapNames = list => document.querySelectorAll('.leaves .leaf').forEach((lf, i) => {
       const t = lf.querySelector('.lt'); t.classList.remove('fadein'); t.classList.add('fadeout');

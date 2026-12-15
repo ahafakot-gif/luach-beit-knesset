@@ -7,3 +7,15 @@
 .zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }
 /* ספארי 10 באייפד: כרטיס בגריד לא יהיה רחב מהעמודה שלו (אחרת הכרטיסים עולים זה על זה ויוצאים מהמסך) */
 .cols > * { min-width: 0; }
+/* מעבר בין מסכים: הישן נעלם, ואז החדש מופיע — אף פעם לא שניהם יחד, ובלי סידור שרואים */
+.screen.lg-in { animation: lgIn .5s ease both !important; z-index: 1; }
+.screen.lg-in.lg-late { animation-delay: .45s !important; }
+.screen.lg-out { animation: lgOut .45s ease both !important; z-index: 0; pointer-events: none; }
+@keyframes lgIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lgOut { from { opacity: 1; } to { opacity: 0; } }
+/* בעץ ובלוח התחתון: השם מתחלף ישר לשם הבא, בלי רגע ריק */
+.leaf .lt.fadeout, .plaque .pl-body.fadeout { opacity: 1 !important; transition: none !important; }
+.leaf .lt.fadein, .plaque .pl-body.fadein { animation: none !important; }
+/* נרות: בלי טשטוש ובלי אנימציה כבדה (האייפד הישן נתקע מזה) */
+.candle .flame { filter: none !important; transition: none !important; }
+.candle .flame, .candle .glow { will-change: auto !important; }

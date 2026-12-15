@@ -769,6 +769,14 @@ body.only-clock #bottom { display: none; }
 .chag-side .rows::before, .chag-side .rows::after { content: ''; display: block; flex: none; }
 .chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
 
+/* מסך גבוה (אייפד 4:3): העץ גדל לגובה וממלא את המסך, הלוחיות והכתב גדולים יותר. בטלוויזיה אין שינוי */
+html.tall .tree-area.pqtree { height: calc(616px + var(--ex, 0px) * .8) !important; }
+html.tall .pqtree .trunk { height: calc(700px * var(--ky, 1)); }
+html.tall .pqtree .leaf.pq { height: calc(120px * var(--ky, 1)) !important; }
+html.tall .pqtree .lf-name { font-size: calc(38px * var(--kf, 1)); height: calc(42px * var(--kf, 1)); }
+html.tall .pqtree .lf-par { font-size: calc(25px * var(--kf, 1)); height: calc(29px * var(--kf, 1)); }
+html.tall .pqtree .lf-date { font-size: calc(21px * var(--kf, 1)); height: calc(25px * var(--kf, 1)); }
+
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
 .aclock { width: 100%; }
@@ -778,3 +786,15 @@ body.only-clock #bottom { display: none; }
 .zrows li .tm { flex: 0 0 5.2ch; margin-right: 20px; }
 /* ספארי 10 באייפד: כרטיס בגריד לא יהיה רחב מהעמודה שלו (אחרת הכרטיסים עולים זה על זה ויוצאים מהמסך) */
 .cols > * { min-width: 0; }
+/* מעבר בין מסכים: הישן נעלם, ואז החדש מופיע — אף פעם לא שניהם יחד, ובלי סידור שרואים */
+.screen.lg-in { animation: lgIn .5s ease both !important; z-index: 1; }
+.screen.lg-in.lg-late { animation-delay: .45s !important; }
+.screen.lg-out { animation: lgOut .45s ease both !important; z-index: 0; pointer-events: none; }
+@keyframes lgIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lgOut { from { opacity: 1; } to { opacity: 0; } }
+/* בעץ ובלוח התחתון: השם מתחלף ישר לשם הבא, בלי רגע ריק */
+.leaf .lt.fadeout, .plaque .pl-body.fadeout { opacity: 1 !important; transition: none !important; }
+.leaf .lt.fadein, .plaque .pl-body.fadein { animation: none !important; }
+/* נרות: בלי טשטוש ובלי אנימציה כבדה (האייפד הישן נתקע מזה) */
+.candle .flame { filter: none !important; transition: none !important; }
+.candle .flame, .candle .glow { will-change: auto !important; }

@@ -38,6 +38,17 @@ const bigintToCall = ({ types: t }) => ({ visitor: { BigIntLiteral(p) { p.replac
       const s1 = '  /* ---------- כותרת ---------- */';
       if (src.split(s1).length !== 2) throw new Error('screen.js: header marker not found — check the legacy build');
       src = src.replace(s1, '  window.lgAutofit = autofit;\n' + s1);
+      // מעבר בין מסכים באייפד ישן: הישן נעלם, החדש מוכן במלואו בלי שרואים, ואז מופיע (lgSwap ב-gap.js)
+      const s2 = '    // מעבר רך: המסך הקודם נעלם לאט בזמן שהחדש מופיע';
+      if (src.split(s2).length !== 2) throw new Error('screen.js: screen transition marker not found — check the legacy build');
+      src = src.replace(s2, '    if (window.lgSwap) return window.lgSwap(main, html, autofit);\n' + s2);
+      // הבהוב הנרות כבד מדי לאייפד ישן: רק הנרות הגדולים, ולאט יותר
+      const s3 = '      if (!f) return;';
+      if (src.split(s3).length !== 2) throw new Error('screen.js: candle flicker line not found — check the legacy build');
+      src = src.replace(s3, "      if (!f || c.classList.contains('lc')) return;");
+      const s4 = '  }, 110);';
+      if (src.split(s4).length !== 2) throw new Error('screen.js: candle flicker interval not found — check the legacy build');
+      src = src.replace(s4, '  }, 300);');
     }
     const out = babel.transformSync(src, { babelrc: false, configFile: false, compact: true, comments: false, sourceType: 'script',
       presets: [['@babel/preset-env', { targets: TARGETS, modules: false, bugfixes: true }]], plugins: [bigintToCall] }).code;
