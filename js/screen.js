@@ -14,9 +14,17 @@
   const startedAt = Date.now();
 
   /* ---------- התאמת גודל ---------- */
+  // מסך צר יותר מטלוויזיה (אייפד 4:3, טלפון): המסך נעשה גבוה יותר וממלא את כל הגובה, בלי פסים שחורים.
+  // בטלוויזיה 16:9 — בדיוק כמו קודם. ‎?tall=0 מחזיר את המסך הרגיל עם פסים.
+  const TALL = params.get('tall') !== '0';
   function fit() {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+    const st = $('stage');
+    let H = 1080;
+    if (TALL && innerWidth / innerHeight < 1.7) H = Math.min(1440, Math.round(1920 * innerHeight / innerWidth));
+    st.style.height = H + 'px';
+    document.documentElement.classList.toggle('tall', H > 1080);
+    const s = Math.min(innerWidth / 1920, innerHeight / H);
+    st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
   addEventListener('resize', fit); fit();
 
@@ -42,6 +50,10 @@
       while ((el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) && fs > mn && guard++ < 80) { fs -= 2; el.style.fontSize = fs + 'px'; }
     });
   }
+
+  // הגופנים נטענים אחרי ההצגה הראשונה — אז מודדים שוב, כדי ששום דבר לא ייחתך
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => autofit()));
+  addEventListener('load', () => setTimeout(() => autofit(), 300));
 
   /* ---------- כותרת ---------- */
   function renderHeader(info) {
