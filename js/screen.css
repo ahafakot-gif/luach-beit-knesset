@@ -760,3 +760,23 @@ body.only-clock #bottom { display: none; }
 .chag-side .list-box { display: flex; flex-direction: column; }
 .chag-side .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
 .chag-side.rows-6 .nm { font-size: 74px !important; } .chag-side.rows-6 .tm { font-size: 84px !important; }
+
+/* ---------- מסך גבוה (אייפד 4:3) — ?tall=a / ?tall=b ---------- */
+#strip { display: none; }
+/* וריאנט א: אותו מסך, רק גבוה יותר — החלונות באמצע מקבלים את כל הגובה */
+/* וריאנט ב: המסך כמו בטלוויזיה, ומתחתיו פס קבוע — התפילה הבאה וזמני היום */
+.tall-b #strip {
+  display: flex; flex: none; height: 290px; align-items: center; justify-content: center; gap: 60px; padding: 0 60px;
+  position: relative; z-index: 2; color: #fff;
+  background: linear-gradient(180deg, var(--blue3) 0%, var(--blue) 50%, var(--blue2) 100%);
+  border-top: 8px solid var(--gold); box-shadow: 0 -6px 0 var(--gold3);
+}
+#strip .snext { text-align: center; }
+#strip .slbl { font-family: Frank; font-weight: 900; font-size: 54px; color: var(--gold2); }
+#strip .sval { font-weight: 900; font-size: 120px; line-height: 1.05; white-space: nowrap; }
+#strip .sval b { direction: ltr; display: inline-block; color: var(--gold2); margin-right: 40px; font-variant-numeric: tabular-nums; }
+#strip .sdiv { width: 4px; height: 200px; background: linear-gradient(180deg, rgba(240,210,122,0), var(--gold2), rgba(240,210,122,0)); flex: none; }
+#strip .szm { display: flex; gap: 50px; }
+#strip .sz { text-align: center; }
+#strip .sz span { display: block; font-size: 46px; font-weight: 700; color: #e6edf9; }
+#strip .sz b { display: block; font-size: 84px; font-weight: 900; color: #fff; direction: ltr; font-variant-numeric: tabular-nums; }

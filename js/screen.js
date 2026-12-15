@@ -14,9 +14,16 @@
   const startedAt = Date.now();
 
   /* ---------- התאמת גודל ---------- */
+  // מסך גבוה יותר מטלוויזיה (אייפד 4:3): ?tall=a או ?tall=b — המסך ממלא את כל הגובה, בלי פסים שחורים
+  const TALL = /^[ab]$/.test(params.get('tall') || '') ? params.get('tall') : '';
   function fit() {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+    const st = $('stage'), root = document.documentElement;
+    let H = 1080;
+    if (TALL && innerWidth / innerHeight < 1.7) H = Math.min(1440, Math.round(1920 * innerHeight / innerWidth));
+    st.style.height = H + 'px';
+    root.classList.toggle('tall', H > 1080); root.classList.toggle('tall-a', H > 1080 && TALL === 'a'); root.classList.toggle('tall-b', H > 1080 && TALL === 'b');
+    const s = Math.min(innerWidth / 1920, innerHeight / H);
+    st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
   addEventListener('resize', fit); fit();
 
@@ -42,6 +49,10 @@
       while ((el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) && fs > mn && guard++ < 80) { fs -= 2; el.style.fontSize = fs + 'px'; }
     });
   }
+
+  // הגופנים נטענים אחרי ההצגה הראשונה — אז מודדים שוב, כדי ששום דבר לא ייחתך
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => autofit()));
+  addEventListener('load', () => setTimeout(() => autofit(), 300));
 
   /* ---------- כותרת ---------- */
   function renderHeader(info) {
@@ -637,10 +648,28 @@
 
   /* ---------- לולאה ראשית + שמירה מפני תקיעה ---------- */
   let lastBeat = Date.now();
+  // וריאנט ב: פס קבוע מתחת למסך — התפילה הבאה וזמני היום
+  let stripAt = 0;
+  function tickStrip() {
+    const el = $('strip'); if (!el || !document.documentElement.classList.contains('tall-b')) return;
+    if (Date.now() - stripAt < 15000 && el.firstChild) return;
+    stripAt = Date.now();
+    const now = C.now(), t = now.getTime();
+    let nx = null;
+    for (let i = 0; i < 3 && !nx; i++) {
+      const d = C.addDays(C.dateOnly(now), i);
+      const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
+      nx = pr.find(p => p.at && p.at.getTime() >= t - 5 * 60000) || null;
+    }
+    const zm = C.zmanimFor(data, now);
+    const z = (n, v) => `<div class="sz"><span>${n}</span><b>${C.hm(v)}</b></div>`;
+    el.innerHTML = `<div class="snext"><div class="slbl">התפילה הבאה</div><div class="sval">${nx ? `<span class="snm">${esc(nx.name)}</span><b>${C.hm(nx.at)}</b>` : '—'}</div></div>
+      <i class="sdiv"></i><div class="szm">${z('הנץ החמה', zm.netz)}${z('שקיעה', zm.shkia)}${z('צאת הכוכבים', zm.tzeit)}</div>`;
+  }
   function loop() {
     lastBeat = Date.now();
     try {
-      tickClock(); tickCountdown();
+      tickClock(); tickCountdown(); tickStrip();
       const w = Math.min(1, (Date.now() - slotStart) / Math.max(1, slotEnd - slotStart));
       $('progress').firstElementChild.style.width = (w * 100) + '%';
       if (Date.now() >= slotEnd) next();
