@@ -1,6 +1,6 @@
 {
   "source": "לוח המאור / אור החיים — @ORHAHAIM, עמודת ת\"א",
-  "updated": "2026-12-13",
+  "updated": "2026-12-20",
   "days": {
     "2026-12-06": {"alot": "5:24", "netz": "6:33", "shkia": "16:37", "tzeit": "16:49", "shma_mga": "8:28", "shma_gra": "8:58", "tfila_gra": "9:49"},
     "2026-12-07": {"alot": "5:25", "netz": "6:34", "shkia": "16:37", "tzeit": "16:49", "shma_mga": "8:28", "shma_gra": "8:59", "tfila_gra": "9:50"},
@@ -15,6 +15,13 @@
     "2026-12-16": {"alot": "5:32", "netz": "6:40", "shkia": "16:39", "tzeit": "16:52", "shma_mga": "8:34", "shma_gra": "9:04", "tfila_gra": "9:55"},
     "2026-12-17": {"alot": "5:32", "netz": "6:41", "shkia": "16:40", "tzeit": "16:52", "shma_mga": "8:34", "shma_gra": "9:05", "tfila_gra": "9:55"},
     "2026-12-18": {"alot": "5:33", "netz": "6:42", "shkia": "16:40", "tzeit": "16:52", "shma_mga": "8:35", "shma_gra": "9:05", "tfila_gra": "9:56", "candle": "16:20"},
-    "2026-12-19": {"alot": "5:34", "netz": "6:42", "shkia": "16:40", "tzeit": "16:53", "shma_mga": "8:35", "shma_gra": "9:06", "tfila_gra": "9:56", "havdalah": "17:11", "rt": "17:42"}
+    "2026-12-19": {"alot": "5:34", "netz": "6:42", "shkia": "16:40", "tzeit": "16:53", "shma_mga": "8:35", "shma_gra": "9:06", "tfila_gra": "9:56", "havdalah": "17:11", "rt": "17:42"},
+    "2026-12-20": {"alot": "5:34", "netz": "6:43", "shkia": "16:41", "tzeit": "16:53", "shma_mga": "8:36", "shma_gra": "9:06", "tfila_gra": "9:57"},
+    "2026-12-21": {"alot": "5:35", "netz": "6:43", "shkia": "16:41", "tzeit": "16:54", "shma_mga": "8:36", "shma_gra": "9:07", "tfila_gra": "9:57"},
+    "2026-12-22": {"alot": "5:35", "netz": "6:44", "shkia": "16:42", "tzeit": "16:54", "shma_mga": "8:37", "shma_gra": "9:07", "tfila_gra": "9:58"},
+    "2026-12-23": {"alot": "5:36", "netz": "6:44", "shkia": "16:42", "tzeit": "16:55", "shma_mga": "8:37", "shma_gra": "9:08", "tfila_gra": "9:58"},
+    "2026-12-24": {"alot": "5:36", "netz": "6:45", "shkia": "16:43", "tzeit": "16:55", "shma_mga": "8:38", "shma_gra": "9:08", "tfila_gra": "9:59"},
+    "2026-12-25": {"alot": "5:37", "netz": "6:45", "shkia": "16:43", "tzeit": "16:56", "shma_mga": "8:38", "shma_gra": "9:09", "tfila_gra": "9:59", "candle": "16:23"},
+    "2026-12-26": {"alot": "5:37", "netz": "6:45", "shkia": "16:44", "tzeit": "16:56", "shma_mga": "8:39", "shma_gra": "9:09", "tfila_gra": "10:00", "havdalah": "17:15", "rt": "17:45"}
   }
 }
