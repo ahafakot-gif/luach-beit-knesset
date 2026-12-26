@@ -226,6 +226,14 @@
       const d = dateOnly(day); d.setHours(h, m || 0, 0, 0);
       return roundTime(new Date(d.getTime() + (+item.offset || 0) * 60000), item.round);
     }
+    // "לפי יום ראשון" — הזמן של כל השבוע נקבע לפי יום ראשון (כמו בלוח ניסן), כדי שלא ישתנה באמצע השבוע
+    if (item.weekRef === 'sun' && dateOnly(day).getDay() !== 0) {
+      const sun = addDays(dateOnly(day), -dateOnly(day).getDay());
+      const r = resolveTime(Object.assign({}, item, { weekRef: '' }), data, sun);
+      if (!r) return null;
+      const out = dateOnly(day); out.setHours(r.getHours(), r.getMinutes(), 0, 0);
+      return out;
+    }
     zm = zm || zmanimFor(data, day);
     let b = zm[item.base];
     // הדלקת נרות / צאת שבת — כשמוגדר ביום אחר משתמשים בזמן של אותו יום
