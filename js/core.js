@@ -477,11 +477,13 @@
     return { week, always };
   }
 
+  // הסיומת אחרי השם: ברירת מחדל ז"ל; ברשומה עם suffix (למשל הי"ד) — לפי הרשומה
+  function iluySuffix(e) { return (e.suffix || '').trim() || 'ז"ל'; }
   function iluyLine(e) {
     const ben = e.gender === 'f' ? 'בת' : 'בן';
     const name = (e.name || '').trim();
     const parent = (e.parent || '').trim();
-    return name + (parent ? ' ' + ben + ' ' + parent : '') + ' ז"ל';
+    return name + (parent ? ' ' + ben + ' ' + parent : '') + ' ' + iluySuffix(e);
   }
   function hebDateText(h) {
     if (!h) return '';

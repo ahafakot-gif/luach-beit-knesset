@@ -175,7 +175,7 @@
         <div style="max-height:520px;overflow:auto"><table><thead><tr><th>#</th><th>שם</th><th>האם/האב</th><th>תאריך פטירה</th><th>אזכרה קרובה</th><th>מתפלל</th><th>תורם</th><th></th></tr></thead><tbody id="iTb"></tbody></table></div>
         <p class="muted">CSV: עמודות לפי הסדר — שם, מין (גבר/אישה), שם האם/האב, יום, חודש, שנה (למשל: מירב ניר,אישה,לאה ואליהו,כא,כסלו,תשפז), מתפלל, תורם.</p></div>`;
     const upd = () => {
-      const tmp = readIluyForm();
+      const tmp = Object.assign({ suffix: e.suffix }, readIluyForm());
       let txt = C.iluyLine(tmp);
       try { const d = new HDate(+tmp.hday, +tmp.hmonth, +tmp.hyear); txt += ' · נלב"ע ' + d.renderGematriya(true) + ' (' + d.greg().toLocaleDateString('he-IL') + ')'; } catch (er) { txt += ' · תאריך לא תקין'; }
       $('#iPreview').textContent = 'יוצג: ' + txt;

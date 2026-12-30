@@ -360,7 +360,7 @@
     const swap = Math.max(2, +data.settings.iluySwapSeconds || 4) * 1000;
     const dateOf = e => { try { let t = new C.H.HDate(+e.hday, +e.hmonth, +e.hyear).renderGematriya(true); if (e.noYear) t = t.replace(/ [^ ]+$/, ''); return 'נלב"ע ' + t; } catch (er) { return ''; } };
     const leafText = e => { if (!e) return ''; const ben = e.gender === 'f' ? 'בת' : 'בן';
-      return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim())}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())} ז"ל</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
+      return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim())}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())} ${esc(e.suffix || 'ז"ל')}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
       `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
