@@ -905,3 +905,8 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .rows li.les .l1 .tm { margin-right: .2em; }
 .look .rows li.les .l2 { font-size: .5em; font-weight: 900; line-height: 1.16; color: var(--nt); white-space: nowrap; }
 .look .rows li.les.next .l2 { color: #0b1f45; }
+/* שמות בעץ ובשלט: כתב עבה, שהקווים לא נעלמים מרחוק */
+.look .pqtree .lf-name, .look .plaque .pl-name, .look .plaque .pl-lead, .look .yz-wrap .yz-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; }
+.look .plaque .pl-lead { font-weight: 700; }
+.look .shab-day .rows .nm em.inl { font-size: .58em; }
+.look .shab-day .rows li { gap: 12px; }
