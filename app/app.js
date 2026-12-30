@@ -140,6 +140,21 @@
     }
   };
 
+  /* ---------- ספירה לאחור לנץ — מתי, עד מתי ולאיזו שנייה: כמו במסך (LuachCore.countdownNow) ---------- */
+  function count() {
+    var c = data && C.countdownNow(data), el = $('cnt'), put = function (i, v) { if ($(i).innerHTML !== v) $(i).innerHTML = v; };
+    if (!c) { el.hidden = true; return; }
+    var left = Math.max(0, Math.ceil(c.left / 1000)), h = Math.floor(left / 3600), p = [C.pad(Math.floor(left % 3600 / 60)), C.pad(left % 60)], l = ['דקות', 'שניות'];
+    if (h) { p.unshift(C.pad(h)); l.unshift('שעות'); }
+    put('cntT', left ? 'עד ' + H(c.title) : H(c.title) + ' עכשיו');
+    put('cntN', '<b>' + p.join('</b>:<b>') + '</b>'); put('cntL', '<span>' + l.join('</span><span>') + '</span>');
+    put('cntA', H(c.title) + ' היום בשעה <b>' + hm(c.at) + '</b>');
+    $('cntB').className = (left ? '' : 'done') + (h ? ' h' : '');
+    // באפס הספרות מהבהבות כמה שניות, ואז הספירה נעלמת. בלי צליל
+    $('cntN').style.visibility = !left && Math.floor(Date.now() / 500) % 2 ? 'hidden' : 'visible';
+    el.hidden = false;
+  }
+
   /* ---------- ציור ---------- */
   function draw() {
     var t = C.now();
@@ -175,11 +190,34 @@
   window.addEventListener('appinstalled', function () { $('install').hidden = true; });
   $('install').onclick = function () {
     if (ask) { ask.prompt(); ask.userChoice.then(function () { ask = null; }); return; }
-    var safari = ios && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
-    $('shL').innerHTML = (ios ? [safari ? 'נוגעים בכפתור השיתוף של הדפדפן (ריבוע עם חץ למעלה). אם לא רואים אותו, קודם נוגעים בשלוש הנקודות.' : 'נוגעים בכפתור השיתוף ליד שורת הכתובת (ריבוע עם חץ למעלה).', 'גוללים ובוחרים <b>הוספה למסך הבית</b>.', 'נוגעים ב<b>הוספה</b>. הסמל יופיע בין האפליקציות.']
-      : ['פותחים את תפריט הדפדפן (שלוש נקודות).', 'בוחרים <b>הוספה למסך הבית</b> או <b>התקנת האפליקציה</b>.', 'מאשרים. הסמל יופיע בין האפליקציות.']).map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var safari = ios && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent), br = ios ? 'ספארי' : 'כרום';
+    // דפדפן פנימי של אפליקציה (וואטסאפ, פייסבוק) — שם בדרך כלל אי אפשר להוסיף סמל
+    var inner = ios ? !/Safari\//.test(navigator.userAgent) : /; wv\)/.test(navigator.userAgent), steps = ios
+      ? [safari ? 'נוגעים בכפתור השיתוף של הדפדפן: ריבוע עם חץ למעלה (לא בכפתור שבראש הדף). אם לא רואים אותו, קודם נוגעים בשלוש הנקודות.' : 'נוגעים בכפתור השיתוף ליד שורת הכתובת (ריבוע עם חץ למעלה).', 'גוללים ובוחרים <b>הוספה למסך הבית</b>.', 'נוגעים ב<b>הוספה</b>. הסמל יופיע בין האפליקציות.']
+      : ['פותחים את תפריט הדפדפן (שלוש נקודות).', 'בוחרים <b>הוספה למסך הבית</b> או <b>התקנת האפליקציה</b>.', 'מאשרים. הסמל יופיע בין האפליקציות.'];
+    if (inner) steps.unshift('הדף נפתח בתוך אפליקציה אחרת. נוגעים למטה ב<b>העתקת הקישור</b>, פותחים את ' + br + ' ומדביקים בשורת הכתובת.');
+    $('shL').innerHTML = steps.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('shN').innerHTML = inner ? '' : 'פתחתם את הקישור מתוך וואטסאפ ואין <b>הוספה למסך הבית</b>? נוגעים כאן ב<b>העתקת הקישור</b>, פותחים את ' + br + ', מדביקים בשורת הכתובת ומתחילים שוב.';
     $('sheet').hidden = false; $('shX').focus();
   };
+
+  /* ---------- שיתוף: רק פותח את חלון השיתוף של הטלפון, והאדם בוחר למי ---------- */
+  var LINK = location.origin + location.pathname.replace(/index\.html$/, ''), tt = 0;
+  function toast(x) { $('toast').textContent = x; $('toast').className = 'on'; clearTimeout(tt); tt = setTimeout(function () { $('toast').className = ''; }, 3500); }
+  function copy() {
+    var old = function () {
+      var a = document.createElement('textarea'), ok = false; a.value = LINK; a.style.cssText = 'position:fixed;top:0;opacity:0'; a.setAttribute('readonly', ''); document.body.appendChild(a); a.select(); a.setSelectionRange(0, 999);
+      try { ok = document.execCommand('copy'); } catch (e) { } a.remove();
+      if (ok) toast('הקישור הועתק'); else window.prompt('הקישור לדף:', LINK);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(LINK).then(function () { toast('הקישור הועתק'); }, old); else old();
+  }
+  $('share').onclick = function () {
+    var name = heb(data && data.settings.name) || 'בית הכנסת';
+    if (!navigator.share) return copy();
+    navigator.share({ title: name, text: 'זמני התפילות, זמני היום והשיעורים של ' + name, url: LINK }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); });
+  };
+  $('shC').onclick = copy;
   function close() { $('sheet').hidden = true; $('install').focus(); }
   $('shX').onclick = close;
   $('sheet').addEventListener('click', function (e) { if (e.target === this) close(); });
@@ -195,6 +233,7 @@
   }
   go(location.hash.slice(1), true); load();
   setInterval(draw, 1000);
+  setInterval(count, 250);
   setInterval(load, 10 * 6e4);
   setInterval(function () { if (failed) load(); }, 2e4);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });

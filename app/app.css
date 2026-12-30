@@ -20,9 +20,21 @@ h1{font:900 30px/1.15 Frank,'Times New Roman',serif;color:var(--gold2)}
 #ss{font-style:normal;font-weight:900;font-size:34px;color:var(--gold2);min-width:50px;text-align:left}
 #date,#extra{font-weight:700;font-size:19px;color:var(--gold2)}
 #extra:empty,#rav:empty{display:none}
-#install{display:block;margin:0 auto 10px;min-height:44px;padding:6px 20px;border:2px solid var(--gold2);border-radius:12px;background:#12305f;color:#fff;font:700 18px Heebo,Arial,sans-serif}
+#top{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+#top button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 18px;white-space:nowrap;border:2px solid var(--gold2);border-radius:12px;background:#12305f;color:#fff;font:700 18px Heebo,Arial,sans-serif}
 #notice{margin:12px 12px 0;padding:10px 14px;border-radius:12px;background:#fff;border:2px solid var(--red);color:var(--red);font-weight:700;font-size:18px}
 main{padding:14px 12px 0}
+#cnt{margin:14px 12px 0;text-align:center}
+#cnt h2{font-size:34px}
+#cntB{direction:ltr;padding:6px 6px 8px;border:3px solid var(--gold);border-radius:16px;background:#fff}
+#cntN{font-weight:900;font-size:min(29vw,150px);line-height:1;letter-spacing:-2px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+#cntN b{color:var(--blue2)}
+.h #cntN{font-size:min(19vw,100px)}
+.done #cntN b{color:var(--red)}
+#cntL{display:flex;font-weight:700;font-size:19px;color:var(--brown)}
+#cntL span{flex:1}
+#cntA{margin-top:8px;font-weight:700;font-size:21px;color:var(--brown)}
+#cntA b{color:var(--red);font-weight:900}
 .wait{padding:40px 0;text-align:center;font-weight:700}
 .p{margin-bottom:14px;padding:12px 16px 14px;border:2px solid var(--gold);border-radius:16px;background:linear-gradient(#fffdf6,#faf0d8);box-shadow:0 3px 8px rgba(90,66,16,.28)}
 h2{font:900 27px/1.15 Frank,'Times New Roman',serif;color:var(--blue);text-align:center;margin-bottom:6px}
@@ -73,6 +85,13 @@ main button:focus-visible{outline-color:var(--blue)}
 #sheet .card{width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;border-top:4px solid var(--gold);background:#fffdf6}
 #sheet ol{padding-inline-start:26px;margin:10px 0 18px;font-size:21px;line-height:1.35}
 #sheet li{margin-bottom:10px}
+#shN{margin-bottom:16px;font-size:19px;color:var(--brown)}
+#shN:empty{display:none}
+#sheet button+button{margin-top:10px}
+#sheet #shC{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 #sheet button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:700 21px Heebo,Arial,sans-serif}
-@media (max-width:350px){#hm{font-size:64px}.next .t{font-size:44px}.next .n{font-size:35px}.two b{font-size:38px}}
+#top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;z-index:12;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);padding:12px 24px;border-radius:14px;background:#12305f;color:#fff;border:2px solid var(--gold2);font-weight:700;font-size:20px;white-space:nowrap;visibility:hidden}
+#toast.on{visibility:visible}
+@media (max-width:350px){#top button{padding:6px 12px;font-size:17px}#hm{font-size:64px}.next .t{font-size:44px}.next .n{font-size:35px}.two b{font-size:38px}}
 @media (prefers-reduced-motion:reduce){.cd i{animation:none}}
