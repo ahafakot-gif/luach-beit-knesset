@@ -862,10 +862,11 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
 .look .plaque { padding-top: 2px !important; padding-bottom: 4px !important; }
 .look .plaque .pl-body { font-size: 80px; max-width: 850px; line-height: 1; }
-.look .plaque .pl-lead { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nt); font-size: .42em; line-height: 1; }
-.look .plaque .pl-date { color: var(--t-dt); font-size: .5em; line-height: 1.05; }
+.look .plaque .pl-lead { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nt); font-size: .5em; line-height: 1; }
+.look .plaque .pl-date { color: var(--t-dt); font-size: .62em; line-height: 1.14; overflow: hidden; }
 .look .plaque .pl-date span { color: var(--t-nt); }
-.look.tall .plaque .pl-lead, .look.tall .plaque .pl-date { font-size: .4em; }
+html.look.tall .plaque .pl-body { font-size: 80px; }
+html.look.tall .plaque .pl-lead { font-size: .48em; line-height: 1; } html.look.tall .plaque .pl-date { font-size: .56em; line-height: 1.14; }
 
 /* הודעות, אזכרות, חגים */
 .look .ml-name { background: none; filter: none; color: var(--t-nm); font-family: Heebo, Arial, sans-serif; }
