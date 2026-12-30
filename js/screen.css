@@ -813,11 +813,9 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 
 /* =====================================================================
    אותיות לקריאה מרחוק (30.12): אותו רקע, אותן מסגרות — רק האותיות כהות, עבות וגדולות
-   look1 — שמות בשחור, שעות בכחול כהה · look2 — שמות בכחול כהה, שעות באדום כהה · look3 — הכל שחור
+   שמות בשחור, שעות וכותרות בכחול כהה
    ===================================================================== */
-.look1 { --t-nm: #000; --t-tm: #06225c; --t-nt: #1c1206; --t-hd: #06225c; --t-dt: #7d0a0a; }
-.look2 { --t-nm: #06225c; --t-tm: #930a0a; --t-nt: #06225c; --t-hd: #06225c; --t-dt: #930a0a; }
-.look3 { --t-nm: #000; --t-tm: #000; --t-nt: #000; --t-hd: #000; --t-dt: #000; }
+.look { --t-nm: #000; --t-tm: #06225c; --t-nt: #1c1206; --t-hd: #06225c; --t-dt: #7d0a0a; }
 .look { --ink: var(--t-nm); --blue: var(--t-tm); --blue2: var(--t-nm); --brown: var(--t-nt); --red: #a00c0c; }
 .look .panel { padding: 18px 34px; }
 .look .panel h3 { color: var(--t-hd); font-size: 58px; line-height: 1.1; margin-bottom: 2px; }
@@ -858,16 +856,17 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .pqtree .lf-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
 .look .pqtree .lf-par { font-weight: 900; color: var(--t-nm); }
 .look .pqtree .lf-date { font-weight: 900; color: var(--t-dt); }
-/* השלט התחתון */
+/* השלט התחתון: אותו גודל, בלי עיטורים בפינות. בפנים שם ותאריך, ומשני הצדדים כתב גדול על הקיר */
+.look .plaque { padding: 0 92px 0 22px !important; }
+.look .plaque .orn { display: none; }
+.look .plaque .pl-candle { right: 34px !important; bottom: 2px !important; }
+.look .plaque .pl-body, html.look.tall .plaque .pl-body { font-size: 84px; max-width: none; line-height: 1; height: 138px !important; justify-content: center; gap: 0; }
 .look .plaque .pl-body > div { flex: none; white-space: nowrap; }
-.look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
-.look .plaque { padding-top: 2px !important; padding-bottom: 4px !important; }
-.look .plaque .pl-body { font-size: 80px; max-width: 752px; line-height: 1; }
-.look .plaque .pl-lead { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nt); font-size: .5em; line-height: 1; }
-.look .plaque .pl-date { color: var(--t-dt); font-size: .62em; line-height: 1.14; overflow: hidden; }
-.look .plaque .pl-date span { color: var(--t-nt); }
-html.look.tall .plaque .pl-body { font-size: 80px; }
-html.look.tall .plaque .pl-lead { font-size: .48em; line-height: 1; } html.look.tall .plaque .pl-date { font-size: .56em; line-height: 1.14; }
+.look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); line-height: 1; }
+.look .plaque .pl-date, html.look.tall .plaque .pl-date { color: var(--t-dt); font-size: 54px; line-height: 1; overflow: visible; margin: 0; }
+.look .pl-side { position: absolute; top: 4px; width: 392px; height: 142px; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap;
+  font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: 60px; line-height: 1.12; color: var(--t-hd); text-shadow: 0 2px 0 #fffaf0; }
+.look .pl-lead { right: 0; } .look .pl-donor { left: 0; }
 
 /* הודעות, אזכרות, חגים */
 .look .ml-name { background: none; filter: none; color: var(--t-nm); font-family: Heebo, Arial, sans-serif; }
@@ -877,31 +876,30 @@ html.look.tall .plaque .pl-lead { font-size: .48em; line-height: 1; } html.look.
 .look .yz-lead, .look .yz-donor { font-weight: 900; }
 .look .chag-end, .look .chag-end b { color: var(--t-nm); }
 
+/* פס עליון ותחתון: התאריך, הפרשה והשורות בצדדים גדולים יותר, השעון נשאר באותו גודל */
+.look #top { grid-template-columns: 1fr 1060px 1fr !important; }
+.look #parashaLine { max-width: 1060px; font-size: 42px; line-height: 1.06; }
+.look #hhmm, .look #ss { line-height: .76; }
+.look #clock { margin-top: 6px !important; }
+.look #dateLine { font-size: 40px !important; line-height: 1.12; margin: 2px 0 0 !important; font-weight: 900; }
+.look #shulName .fl-sub { font-size: 40px; font-weight: 900; line-height: 1; }
+.look #ticker { font-size: 44px !important; }
+
 /* =====================================================================
-   מסך הזיכרון בלי עץ (30.12): 12 לוחיות גדולות, 3 עיצובים (pl1 תחרה זהובה · pl2 רימונים · pl3 אריחי קרמיקה)
+   מסך הזיכרון בלי עץ (30.12): 12 לוחיות גדולות, מסגרת, שם ונר
    ===================================================================== */
-html.look.tall .pqtree .leaf.pq, .look .pqtree .leaf.pq, .look .pqtree .leaf.pq-l, .look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 8px 60px !important; }
-html.look .pqtree .lf-name, html.look.tall .pqtree .lf-name { font-size: calc(60px * var(--kf, 1)); height: calc(90px * var(--kf, 1)); line-height: calc(90px * var(--kf, 1)); margin: calc(-16px * var(--kf, 1)) 0; }
-html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(38px * var(--kf, 1)); height: calc(57px * var(--kf, 1)); line-height: calc(57px * var(--kf, 1)); margin: calc(-9px * var(--kf, 1)) 0; }
-html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(34px * var(--kf, 1)); height: calc(51px * var(--kf, 1)); line-height: calc(51px * var(--kf, 1)); margin: calc(-7px * var(--kf, 1)) 0; }
-.look .pqtree .leaf .lc { zoom: .44 !important; right: 30px !important; bottom: 14px !important; z-index: 1; }
-.look .pqtree .leaf .orn { opacity: 1; }
-/* 1 — תחרה זהובה */
-.pl1 .pqtree .leaf.pq { border: 4px solid #a8740f !important; border-radius: 16px !important; box-shadow: 0 0 0 3px #fff7e2, 0 0 0 5px #c8992f, 0 10px 16px rgba(60,40,10,.28) !important;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10' width='28' height='10'%3E%3Cpath d='M0 1.5H28' stroke='%23a8740f' stroke-width='3'/%3E%3Cpath d='M1 2C3 11 11 11 14 2C17 11 25 11 27 2' fill='none' stroke='%23c8992f' stroke-width='2.4'/%3E%3Ccircle cx='14' cy='6.5' r='1.8' fill='%23a8740f'/%3E%3C/svg%3E") 0 5px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10' width='28' height='10'%3E%3Cg transform='matrix(1 0 0 -1 0 10)'%3E%3Cpath d='M0 1.5H28' stroke='%23a8740f' stroke-width='3'/%3E%3Cpath d='M1 2C3 11 11 11 14 2C17 11 25 11 27 2' fill='none' stroke='%23c8992f' stroke-width='2.4'/%3E%3Ccircle cx='14' cy='6.5' r='1.8' fill='%23a8740f'/%3E%3C/g%3E%3C/svg%3E") 0 calc(100% - 5px) repeat-x, linear-gradient(180deg, #fffdf6, #fbf0d2) !important; }
-.pl1 .pqtree .leaf .orn { width: 66px; height: 53px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 74' width='92' height='74'%3E%3Cg fill='none' stroke-linecap='round' stroke='%23a8740f' stroke-width='3.4'%3E%3Cpath d='M8 70C6 40 10 16 30 10C48 6 70 8 88 8'/%3E%3Cpath d='M20.9 23.9Q28.3 20.4 32.0 20.9Q35.8 21.4 38.5 23.7Q41.2 26.0 42.2 29.1Q43.2 32.2 42.4 35.2Q41.6 38.1 39.5 39.9Q37.4 41.8 34.9 42.2Q32.4 42.5 30.3 41.6Q28.2 40.6 27.2 38.9Q26.1 37.2 26.2 35.4Q26.2 33.6 27.1 32.4Q28.1 31.1 29.3 30.7Q30.5 30.3 31.5 30.7Q32.5 31.0 33.0 31.7'/%3E%3Cpath d='M52.6 27.7Q57.1 31.1 59.8 31.4Q62.5 31.6 64.7 30.6Q67.0 29.5 68.2 27.5Q69.5 25.6 69.5 23.4Q69.6 21.3 68.6 19.6Q67.6 17.9 66.0 17.1Q64.4 16.2 62.8 16.3Q61.2 16.5 60.1 17.3Q58.9 18.2 58.5 19.3Q58.0 20.5 58.3 21.6Q58.5 22.6 59.2 23.3Q59.8 23.9 60.6 24.0Q61.3 24.1 61.8 23.8'/%3E%3Cpath d='M24.4 59.1Q21.7 61.9 20.0 62.4Q18.3 62.9 16.6 62.6Q15.0 62.2 13.8 61.2Q12.7 60.2 12.2 58.8Q11.7 57.5 11.9 56.2Q12.1 54.9 12.8 54.0Q13.6 53.0 14.6 52.6Q15.6 52.2 16.5 52.3Q17.5 52.5 18.1 53.0Q18.8 53.5 19.1 54.2Q19.3 54.9 19.2 55.5Q19.1 56.1 18.7 56.5Q18.4 56.8 18.0 56.9'/%3E%3C/g%3E%3Cpath transform='translate(30 10) rotate(38)' d='M0 0C5.0 -7.2 15.0 -7.2 20 0C15.0 7.2 5.0 7.2 0 0Z' fill='%23c8992f'/%3E%3Cpath transform='translate(12 38) rotate(18)' d='M0 0C4.2 -6.1 12.8 -6.1 17 0C12.8 6.1 4.2 6.1 0 0Z' fill='%23c8992f'/%3E%3Cpath transform='translate(48 8) rotate(60)' d='M0 0C3.8 -5.4 11.2 -5.4 15 0C11.2 5.4 3.8 5.4 0 0Z' fill='%23c8992f'/%3E%3Cpath transform='translate(78 9) rotate(28)' d='M0 0C3.5 -5.0 10.5 -5.0 14 0C10.5 5.0 3.5 5.0 0 0Z' fill='%23c8992f'/%3E%3Cpath transform='translate(9 66) rotate(-20)' d='M0 0C3.2 -4.7 9.8 -4.7 13 0C9.8 4.7 3.2 4.7 0 0Z' fill='%23c8992f'/%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23a8740f'/%3E%3Ccircle cx='46' cy='40' r='3.2' fill='%23a8740f'/%3E%3Ccircle cx='76' cy='24' r='3.2' fill='%23a8740f'/%3E%3Ccircle cx='24' cy='66' r='3.2' fill='%23a8740f'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; }
-.pl1 .pqtree .leaf .orn.tl, .pl1 .pqtree .leaf .orn.tr { top: 14px; } .pl1 .pqtree .leaf .orn.bl, .pl1 .pqtree .leaf .orn.br { bottom: 14px; }
-.pl1 .pqtree .leaf .orn.tl, .pl1 .pqtree .leaf .orn.bl { left: 4px; } .pl1 .pqtree .leaf .orn.tr, .pl1 .pqtree .leaf .orn.br { right: 4px; }
-.pl1 .pqtree .leaf .orn.bl { width: 50px; height: 40px; }
-.pl1 .pqtree .leaf .orn.br { display: none; }
-/* 2 — ענפי רימונים */
-.pl2 .pqtree .leaf.pq { border: 5px solid #6b4a1c !important; border-radius: 28px !important; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 6px #c8992f, 0 10px 16px rgba(60,40,10,.28) !important; background: linear-gradient(180deg, #fffef9, #f8efd8) !important; }
-html.look.pl2 .pqtree .leaf.pq, html.look.pl2 .pqtree .leaf.pq-l, html.look.pl2 .pqtree .leaf.pq-r { padding: 8px 65px !important; }
-.pl2 .pqtree .leaf .orn { display: none; }
-.pl2 .pqtree .leaf .orn.tl, .pl2 .pqtree .leaf .orn.tr { display: block; width: 55px; height: 144px; top: 50%; margin-top: -72px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 152' width='58' height='152'%3E%3Cpath d='M14 150C5 112 9 76 17 52C22 36 32 20 48 8' fill='none' stroke='%235b4318' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M10 106C18 101 24 99 30 101M15 60C23 57 29 58 33 61' fill='none' stroke='%235b4318' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath transform='translate(12 142) rotate(-38)' d='M0 0C6.5 -7.8 19.5 -7.8 26 0C19.5 7.8 6.5 7.8 0 0Z' fill='%233f6b2a'/%3E%3Cpath transform='translate(9 98) rotate(-20)' d='M0 0C6.0 -7.2 18.0 -7.2 24 0C18.0 7.2 6.0 7.2 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(17 52) rotate(-14)' d='M0 0C5.0 -6.0 15.0 -6.0 20 0C15.0 6.0 5.0 6.0 0 0Z' fill='%233f6b2a'/%3E%3Cpath transform='translate(24 38) rotate(-6)' d='M0 0C6.0 -7.2 18.0 -7.2 24 0C18.0 7.2 6.0 7.2 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(28 30) rotate(-138)' d='M0 0C5.5 -6.6 16.5 -6.6 22 0C16.5 6.6 5.5 6.6 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(38 17) rotate(26)' d='M0 0C5.0 -6.0 15.0 -6.0 20 0C15.0 6.0 5.0 6.0 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(46 10) rotate(-20)' d='M0 0C3.0 -3.6 9.0 -3.6 12 0C9.0 3.6 3.0 3.6 0 0Z' fill='%233f6b2a'/%3E%3Cg transform='translate(33 113) rotate(160)'%3E%3Cpath d='M-5.7 -10.8L-6.8 -19.6L-2.0 -15.1L0 -20.9L2.0 -15.1L6.8 -19.6L5.7 -10.8Z' fill='%238e1420'/%3E%3Ccircle r='13.5' fill='%23b3202c'/%3E%3Cpath d='M-8.4 -2.7A8.9 8.9 0 0 1 -1.4 -8.6' fill='none' stroke='%23f0a08e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(36 70) rotate(150)'%3E%3Cpath d='M-4.6 -8.8L-5.5 -15.9L-1.6 -12.3L0 -17.1L1.6 -12.3L5.5 -15.9L4.6 -8.8Z' fill='%238e1420'/%3E%3Ccircle r='11' fill='%23b3202c'/%3E%3Cpath d='M-6.8 -2.2A7.3 7.3 0 0 1 -1.1 -7.0' fill='none' stroke='%23f0a08e' stroke-width='2.0' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; }
-.pl2 .pqtree .leaf .orn.tl { left: 9px; } .pl2 .pqtree .leaf .orn.tr { right: 9px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 152' width='58' height='152'%3E%3Cpath d='M14 150C5 112 9 76 17 52C22 36 32 20 48 8' fill='none' stroke='%235b4318' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath transform='translate(12 142) rotate(-38)' d='M0 0C6.5 -7.8 19.5 -7.8 26 0C19.5 7.8 6.5 7.8 0 0Z' fill='%233f6b2a'/%3E%3Cpath transform='translate(9 98) rotate(-20)' d='M0 0C6.0 -7.2 18.0 -7.2 24 0C18.0 7.2 6.0 7.2 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(17 52) rotate(-14)' d='M0 0C5.0 -6.0 15.0 -6.0 20 0C15.0 6.0 5.0 6.0 0 0Z' fill='%233f6b2a'/%3E%3Cpath transform='translate(24 38) rotate(-6)' d='M0 0C6.0 -7.2 18.0 -7.2 24 0C18.0 7.2 6.0 7.2 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(28 30) rotate(-138)' d='M0 0C5.5 -6.6 16.5 -6.6 22 0C16.5 6.6 5.5 6.6 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(38 17) rotate(26)' d='M0 0C5.0 -6.0 15.0 -6.0 20 0C15.0 6.0 5.0 6.0 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(46 10) rotate(-20)' d='M0 0C3.0 -3.6 9.0 -3.6 12 0C9.0 3.6 3.0 3.6 0 0Z' fill='%233f6b2a'/%3E%3Cpath transform='translate(9 120) rotate(-4)' d='M0 0C6.5 -7.8 19.5 -7.8 26 0C19.5 7.8 6.5 7.8 0 0Z' fill='%235b8a3a'/%3E%3Cpath transform='translate(12 76) rotate(6)' d='M0 0C6.0 -7.2 18.0 -7.2 24 0C18.0 7.2 6.0 7.2 0 0Z' fill='%233f6b2a'/%3E%3C/svg%3E"); }
-/* 3 — אריחי קרמיקה ירושלמית */
-.pl3 .pqtree .leaf.pq { border: 4px solid #1b4f9e !important; border-radius: 12px !important; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1b4f9e, 0 10px 16px rgba(60,40,10,.28) !important;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' width='54' height='54'%3E%3Crect width='54' height='54' fill='%23fdfbf2'/%3E%3Crect x='1.5' y='1.5' width='51' height='51' fill='none' stroke='%231b4f9e' stroke-width='3'/%3E%3Cg transform='translate(27 27)'%3E%3Cpath transform='translate(0 0) rotate(45)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(135)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(225)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(315)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cg transform='rotate(0)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(90)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(270)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Ccircle r='5.4' fill='%23c8452e'/%3E%3Ccircle r='2.2' fill='%23f6d77a'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 54px 54px no-repeat round, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' width='54' height='54'%3E%3Crect width='54' height='54' fill='%23fdfbf2'/%3E%3Crect x='1.5' y='1.5' width='51' height='51' fill='none' stroke='%231b4f9e' stroke-width='3'/%3E%3Cg transform='translate(27 27)'%3E%3Cpath transform='translate(0 0) rotate(45)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(135)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(225)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cpath transform='translate(0 0) rotate(315)' d='M0 0C7.5 -7.8 22.5 -7.8 30 0C22.5 7.8 7.5 7.8 0 0Z' fill='%231a8f9a'/%3E%3Cg transform='rotate(0)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(90)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Cg transform='rotate(270)'%3E%3Cellipse cx='11.5' rx='9' ry='7' fill='%231b4f9e'/%3E%3Cellipse cx='12.5' rx='4.6' ry='3' fill='%238ec9e6'/%3E%3C/g%3E%3Ccircle r='5.4' fill='%23c8452e'/%3E%3Ccircle r='2.2' fill='%23f6d77a'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 54px 54px no-repeat round, #fffdf6 !important; }
-.pl3 .pqtree .leaf .orn { display: none; }
-.pl3 .pqtree .leaf .lc { right: 32px !important; bottom: 6px !important; }
+html.look.tall .pqtree .leaf.pq, html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 0 64px 0 18px !important;
+  border: 5px solid #6b4a1c !important; border-radius: 28px !important; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 6px #c8992f, 0 10px 16px rgba(60,40,10,.28) !important; background: linear-gradient(180deg, #fffef9, #f8efd8) !important; }
+html.look .pqtree .lf-name, html.look.tall .pqtree .lf-name { font-size: calc(66px * var(--kf, 1)); height: calc(99px * var(--kf, 1)); line-height: calc(99px * var(--kf, 1)); margin: calc(-20px * var(--kf, 1)) 0; }
+html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(45px * var(--kf, 1)); height: calc(68px * var(--kf, 1)); line-height: calc(68px * var(--kf, 1)); margin: calc(-12px * var(--kf, 1)) 0; }
+html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41px * var(--kf, 1)); height: calc(62px * var(--kf, 1)); line-height: calc(62px * var(--kf, 1)); margin: calc(-10px * var(--kf, 1)) 0; }
+.look .pqtree .leaf .lc { zoom: .46 !important; right: 30px !important; bottom: 16px !important; z-index: 1; }
+.look .pqtree .leaf .orn { display: none; }
+
+/* שמות על אבן ירושלמית: אבן מסותתת עם מסגרת זהב דקה. תמונות קטנות, בלי פילטרים — קל גם לאייפד הישן */
+html.stones.look.tall .pqtree .leaf.pq, html.stones.look .pqtree .leaf.pq, html.stones.look .pqtree .leaf.pq-l, html.stones.look .pqtree .leaf.pq-r {
+  border: 3px solid #b8892b !important; border-radius: 9px !important; box-shadow: 0 0 0 1px #6f4f12, inset 0 0 0 1px rgba(255,244,205,.8), 0 9px 12px rgba(50,32,6,.45) !important; background: #f3e2bd url(../img/stone1.jpg) 50% 50% / 100% 100% no-repeat !important; padding: 0 66px 0 22px !important; }
+html.stones.look .pqtree .leaf.pq:nth-child(4n+2) { background-image: url(../img/stone2.jpg) !important; }
+html.stones.look .pqtree .leaf.pq:nth-child(4n+3) { background-image: url(../img/stone3.jpg) !important; }
+html.stones.look .pqtree .leaf.pq:nth-child(4n+4) { background-image: url(../img/stone4.jpg) !important; }
+html.stones.look .pqtree .leaf.pq:nth-child(n+5):nth-child(-n+8) { background-position: 50% 50% !important; }

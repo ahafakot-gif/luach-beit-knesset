@@ -8,9 +8,7 @@
   if (params.get('sim')) C.setSimulated(params.get('sim'));
   const PREVIEW = params.get('preview') === '1';
   const FORCE = params.get('screen'); // להצגת מסך מסוים בתצוגה מקדימה
-  // צבע האותיות (1 שחור וכחול, 2 כחול ואדום, 3 הכל שחור) — הרקע והמסגרות לא משתנים
-  const LOOK = /^[123]$/.test(params.get('look') || '') ? params.get('look') : '1';
-  document.documentElement.classList.add('look', 'look' + LOOK, 'pl' + (/^[123]$/.test(params.get('pl') || '') ? params.get('pl') : '1'));
+  if (params.get('pl') === '2') document.documentElement.classList.add('stones'); // השוואה: שמות על אבנים
 
   let data = C.defaultData();
   let queue = [], qi = -1, slotEnd = 0, slotStart = 0, subTimer = null, errors = 0;
@@ -153,9 +151,9 @@
   // כל השורות בצד באותו רוחב
   function fitHeaderLines() {
     const pl = $('parashaLine'); pl.style.fontSize = ''; pl.style.whiteSpace = 'nowrap';
-    let fs = 32; while (pl.scrollWidth > pl.clientWidth + 1 && fs > 24) { fs -= 1; pl.style.fontSize = fs + 'px'; }
+    let fs = 42; while (pl.scrollWidth > pl.clientWidth + 1 && fs > 24) { fs -= 1; pl.style.fontSize = fs + 'px'; }
     // שתי השורות בכל צד — בדיוק באותו רוחב (מודדים בעותק נסתר, בלי הבהוב)
-    const TARGET = 360;
+    const TARGET = 390;
     const meas = document.createElement('span');
     meas.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:40px;left:-9999px;top:0';
     $('stage').appendChild(meas);
@@ -170,7 +168,7 @@
       });
     });
     // צד שמאל — שתי השורות באותו רוחב בדיוק, וקצת צר מצד ימין כדי שהגודל יהיה דומה
-    const LEFT_W = 300;
+    const LEFT_W = 390;
     document.querySelectorAll('#leftText .fl').forEach(el => {
       meas.style.fontFamily = getComputedStyle(el).fontFamily; meas.style.fontWeight = getComputedStyle(el).fontWeight;
       meas.style.fontSize = '40px'; meas.innerHTML = el.innerHTML;
@@ -382,19 +380,30 @@
     // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
-    const plaque = e => e ? `<div class="pl-lead">${week.includes(e) ? 'אזכרת השבוע · לעילוי נשמת' : 'לעילוי נשמת'}</div>
-        <div class="pl-name">${esc(C.iluyLine(e))}</div>
-        <div class="pl-date">${esc(dateOf(e))}${e.donor ? ` · <span>נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
-      : `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
+    // השלט התחתון: בפנים רק השם והתאריך, גדולים. "אזכרת השבוע" והתורם — על הקיר משני הצדדים
+    const plaque = e => e ? `<div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}</div>`
+      : `<div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
+    const plLead = e => (e && week.includes(e) ? '<div>אזכרת השבוע</div>' : '') + '<div>לעילוי נשמת</div>';
+    const plDonor = e => e && e.donor ? `<div>נתרם ע"י</div><div>${esc(e.donor)}</div>` : '';
+    const swapPlaque = e => {
+      const wrap = document.querySelector('.plaque-wrap'); if (!wrap) return;
+      const parts = [[wrap.querySelector('.pl-body'), plaque], [wrap.querySelector('.pl-lead'), plLead], [wrap.querySelector('.pl-donor'), plDonor]];
+      parts.forEach(([w]) => { w.classList.remove('fadein'); w.classList.add('fadeout'); });
+      setTimeout(() => {
+        parts.forEach(([w, f]) => { w.innerHTML = f(e); }); autofit(wrap);
+        parts.forEach(([w]) => w.classList.remove('fadeout')); void wrap.offsetWidth; parts.forEach(([w]) => w.classList.add('fadein'));
+      }, 300);
+    };
     let pi = 0, fi = 0;
     subTimer = setInterval(() => {
-      if (featured.length > 1) { fi = (fi + 1) % featured.length; const w = document.querySelector('.plaque .pl-body'); if (w) { w.classList.remove('fadein'); w.classList.add('fadeout'); setTimeout(() => { w.innerHTML = plaque(featured[fi]); delete w.dataset.fs; autofit(w.parentNode); w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein'); }, 300); } }
+      if (featured.length > 1) { fi = (fi + 1) % featured.length; swapPlaque(featured[fi]); }
       // העלים מתחלפים באמצע בין שתי החלפות של השלט התחתון — לא באותו רגע, כדי שלא יהיה עומס
       if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
     }, swap);
     return `<div class="iluy-tree">
         <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
-        <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
+        <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div>
+          <div class="pl-side pl-lead fit">${plLead(featured[0])}</div><div class="pl-side pl-donor fit">${plDonor(featured[0])}</div></div>
       </div>`;
   }
 
