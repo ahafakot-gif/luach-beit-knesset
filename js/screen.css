@@ -898,3 +898,10 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .chag-end b { color: var(--hi); }
 /* ספירה לאחור: הספרות נשארות כהות על לבן */
 .look .cd-box { --blue2: #0b2a5e; --brown: #3a2a10; --red: #a30f0f; }
+/* שורות: השם והשעה אף פעם לא עולים זה על זה — אם אין מקום הכתב קטן */
+.look .rows li .nm, .look .rows li .tm, .look .rows li .tms { flex: none; }
+.look .rows li.les { display: block; padding: .04em .1em .08em; }
+.look .rows li.les .l1 { display: flex; justify-content: space-between; align-items: center; }
+.look .rows li.les .l1 .tm { margin-right: .2em; }
+.look .rows li.les .l2 { font-size: .5em; font-weight: 900; line-height: 1.16; color: var(--nt); white-space: nowrap; }
+.look .rows li.les.next .l2 { color: #0b1f45; }

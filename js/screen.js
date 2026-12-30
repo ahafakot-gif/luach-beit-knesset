@@ -278,6 +278,8 @@
       const allWeek = p.weekdays && [0, 1, 2, 3, 4].every(i => p.weekdays.includes(i));
       const days = (p.weekdays && p.weekdays.length && p.weekdays.length < 6 && !allWeek) ? 'בימים ' + p.weekdays.map(i => ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'][i]).join(' ') + ' בלבד' : '';
       const sub = [p.desc, days].filter(Boolean).join(' · ');
+      // שיעור: השם והשעה בשורה אחת, הימים והרב מתחת לכל הרוחב
+      if (withTeacher) return `<li class="les ${cls}"><div class="l1"><span class="nm">${esc(p.name)}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></div>${sub ? `<div class="l2">${esc(sub)}</div>` : ''}${p.teacher ? `<div class="l2">${esc(p.teacher)}</div>` : ''}</li>`;
       const teach = withTeacher && p.teacher ? `<small class="teach">${esc(p.teacher)}</small>` : '';
       const subH = sub ? ((withTeacher || sub.length > 12) ? `<small>${esc(sub)}</small>` : ` <em class="inl">${esc(sub)}</em>`) : ''; // הערה ארוכה — בשורה קטנה מתחת
       return `<li class="${cls}"><span class="nm">${esc(p.name)}${subH}${teach}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></li>`;
