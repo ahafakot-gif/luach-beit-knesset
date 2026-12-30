@@ -880,7 +880,7 @@ html.look.tall .plaque .pl-lead { font-size: .48em; line-height: 1; } html.look.
 /* =====================================================================
    מסך הזיכרון בלי עץ (30.12): 12 לוחיות גדולות, 3 עיצובים (pl1 תחרה זהובה · pl2 רימונים · pl3 אריחי קרמיקה)
    ===================================================================== */
-.look .pqtree .leaf.pq, .look .pqtree .leaf.pq-l, .look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 8px 60px !important; }
+html.look.tall .pqtree .leaf.pq, .look .pqtree .leaf.pq, .look .pqtree .leaf.pq-l, .look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 8px 60px !important; }
 html.look .pqtree .lf-name, html.look.tall .pqtree .lf-name { font-size: calc(60px * var(--kf, 1)); height: calc(90px * var(--kf, 1)); line-height: calc(90px * var(--kf, 1)); margin: calc(-16px * var(--kf, 1)) 0; }
 html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(38px * var(--kf, 1)); height: calc(57px * var(--kf, 1)); line-height: calc(57px * var(--kf, 1)); margin: calc(-9px * var(--kf, 1)) 0; }
 html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(34px * var(--kf, 1)); height: calc(51px * var(--kf, 1)); line-height: calc(51px * var(--kf, 1)); margin: calc(-7px * var(--kf, 1)) 0; }
