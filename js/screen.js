@@ -360,7 +360,7 @@
     const swap = Math.max(2, +data.settings.iluySwapSeconds || 4) * 1000;
     const dateOf = e => { try { let t = new C.H.HDate(+e.hday, +e.hmonth, +e.hyear).renderGematriya(true); if (e.noYear) t = t.replace(/ [^ ]+$/, ''); return 'נלב"ע ' + t; } catch (er) { return ''; } };
     const leafText = e => { if (!e) return ''; const ben = e.gender === 'f' ? 'בת' : 'בן';
-      return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim())}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())} ${esc(e.suffix || 'ז"ל')}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
+      return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
       `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
@@ -632,10 +632,12 @@
       return first ? `נלב"ע ${day} ${e.yDate.renderGematriya(true)}` : `${rel}האזכרה ${day} ${heb}`;
     };
     const died = e => { if (+e.yDate.getFullYear() === +e.hyear || e.noYear) return ''; try { return 'נלב"ע ' + new C.H.HDate(+e.hday, +e.hmonth, +e.hyear).renderGematriya(true); } catch (er) { return ''; } };
+    // עם הי"ד: השם והסיומת בשורה הראשונה, ההורים בשורה השנייה
+    const nameHtml = e => e.suffix && e.parent ? `${esc(e.name.trim() + ' ' + e.suffix)}<br>${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}` : esc(C.iluyLine(e));
     const card = e => `<div class="yz-card"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>
         <div class="yz-frame"></div>${CANDLE('yz-candle')}<div class="yz-body fit" data-min="40">
         <div class="yz-lead">לעילוי נשמת</div>
-        <div class="yz-name">${esc(C.iluyLine(e))}</div>
+        <div class="yz-name">${nameHtml(e)}</div>
         <div class="yz-sep"></div>
         <div class="yz-when">${esc(when(e))}</div>
         ${died(e) ? `<div class="yz-died">${esc(died(e))}</div>` : ''}
