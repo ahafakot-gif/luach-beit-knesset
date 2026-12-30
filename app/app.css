@@ -46,6 +46,8 @@ h3{font-weight:900;font-size:20px;color:var(--red);padding-top:10px}
 .next .n.long{font-size:32px}
 .next .t{direction:ltr;text-align:left;font-weight:900;font-size:52px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
 .next .w{font-weight:700;font-size:19px;color:var(--red);text-align:left}
+.nz>div{grid-column:1/-1}
+.nz .w{text-align:right}
 .next .d{font-weight:700;font-size:18px;color:var(--brown)}
 ul{list-style:none;padding:0}
 .r li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}

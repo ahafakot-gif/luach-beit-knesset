@@ -101,7 +101,7 @@
       var nx = a.concat(b).filter(function (x) { return x[1] >= t; })[0];
       var part = function (g, title) { return panel(title, list(g.map(function (x) { return row(x[0], x[1], '', '', x === nx); }))); };
       var sub = function (x) { return '<small>' + dayName(x) + ', ' + esc(hebDay(x)) + '</small>'; };
-      return '<section class="p next"><div><p class="l">הזמן הבא</p><p class="n long">' + H(nx[0]) + '</p></div><div><p class="t">' + hm(nx[1]) + '</p><p class="w">' + until(t, nx[1]) + '</p></div></section>'
+      return '<section class="p next nz"><div><p class="l">הזמן הבא</p><p class="n long">' + H(nx[0]) + '</p></div><p class="w">' + until(t, nx[1]) + '</p><p class="t">' + hm(nx[1]) + '</p></section>'
         + part(a, 'זמני היום' + sub(d)) + part(b, 'זמני מחר' + sub(m));
     },
     shabbat: function (t) {
