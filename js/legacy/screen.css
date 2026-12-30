@@ -818,9 +818,9 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 
 /* =====================================================================
    אותיות לקריאה מרחוק (30.12): אותו רקע, אותן מסגרות — רק האותיות כהות, עבות וגדולות
-   שמות בשחור, שעות וכותרות בכחול כהה
+   שמות, שעות וכותרות בכחול בהיר אחד, הערות קטנות בכהה, תאריכים והשעה הקרובה באדום
    ===================================================================== */
-.look { --t-nm: #000; --t-tm: #06225c; --t-nt: #1c1206; --t-hd: #06225c; --t-dt: #7d0a0a; }
+.look { --t-nm: #0d50dc; --t-tm: #0d50dc; --t-nt: #1c1206; --t-hd: #0d50dc; --t-dt: #7d0a0a; }
 .look { --ink: var(--t-nm); --blue: var(--t-tm); --blue2: var(--t-nm); --brown: var(--t-nt); --red: #a00c0c; }
 .look .panel { padding: 18px 34px; }
 .look .panel h3 { color: var(--t-hd); font-size: 58px; line-height: 1.1; margin-bottom: 2px; }
