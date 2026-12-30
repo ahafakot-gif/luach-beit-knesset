@@ -847,9 +847,11 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .shab-day .rows li.subh span { font-size: .72em; }
 
 /* זמני היום */
-.look .zpanel { padding: 18px 30px !important; }
+html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0,1fr); gap: 34px; }
+.look .zpanel { padding: 18px 22px !important; }
 .look .zbox { font-size: 74px; }
-.look .zdiv { margin: 10px 18px; }
+.look .zdiv { margin: 10px 10px; }
+.look .zrows li { grid-template-columns: 1fr auto; column-gap: 14px; padding: .06em .14em; }
 
 /* מסך הזיכרון */
 .look .pq-top { color: var(--t-hd); font-size: 50px; }
