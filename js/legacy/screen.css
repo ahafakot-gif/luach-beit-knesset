@@ -879,8 +879,10 @@ html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0
 .look .ml-name { background: none; filter: none; color: var(--t-nm); font-family: Heebo, Arial, sans-serif; }
 .look .ml-tnzvh { background: none; color: var(--t-nt); }
 .look .ml-lead, .look .ml-plain { font-weight: 900; }
+.look .ml-lead { font-size: .72em; }
 .look .yz-wrap .yz-name { font-family: Heebo, Arial, sans-serif; }
-.look .yz-lead, .look .yz-donor { font-weight: 900; }
+.look .yz-wrap .yz-lead, .look .yz-wrap .yz-donor, .look .yz-wrap .yz-died { font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: .6em; line-height: 1.2; }
+.look .title small { font-size: 40px !important; font-weight: 900; }
 .look .chag-end, .look .chag-end b { color: var(--t-nm); }
 
 /* פס עליון ותחתון: התאריך, הפרשה והשורות בצדדים גדולים יותר, השעון נשאר באותו גודל */
