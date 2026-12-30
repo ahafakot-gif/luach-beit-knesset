@@ -31,11 +31,17 @@
     const ky = (616 + ex * .8) / 616;
     st.style.setProperty('--ky', ky.toFixed(4));
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (168 כפול ky, פחות הריפוד)
-    st.style.setProperty('--kf', Math.max(1, Math.min(1.5, (168 * ky - 30) / 133)).toFixed(4));
+    st.style.setProperty('--kf', Math.max(1, Math.min(1.5, (168 * ky - 18) / 145)).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
-  addEventListener('resize', fit); fit();
+  // גודל המסך השתנה — שוכחים את הגדלים שהותאמו ומודדים מחדש
+  addEventListener('resize', () => {
+    fit();
+    document.querySelectorAll('.fit').forEach(el => { delete el.dataset.fs; el.style.fontSize = ''; });
+    requestAnimationFrame(() => autofit());
+  });
+  fit();
 
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
   // הבהוב טבעי של הלהבה
