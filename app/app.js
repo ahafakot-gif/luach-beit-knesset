@@ -53,6 +53,7 @@
     if (n === 1) return 'מחר'; if (n > 1) return at.getDay() === 6 ? 'בשבת' : 'ביום ' + DAYS[at.getDay()];
     var m = Math.ceil((at - t) / 6e4), h = Math.floor(m / 60); m = m % 60;
     if (!h) return m <= 1 ? 'בעוד דקה' : 'בעוד ' + m + ' דקות';
+    if (h > 2) return 'בעוד ' + (m ? 'כ־' : '') + (h + (m >= 30 ? 1 : 0)) + ' שעות';
     return 'בעוד ' + (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (m === 1 ? ' ודקה' : m ? ' ו־' + m + ' דקות' : '');
   }
   function isMemorial(m) { return /נשמת|ז["״]ל|נלב["״]ע|ת\.נ\.צ\.ב\.ה/.test((m.title || '') + ' ' + (m.text || '')); }

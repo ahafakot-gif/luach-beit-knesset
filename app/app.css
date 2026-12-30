@@ -29,7 +29,7 @@ h2{font:900 27px/1.15 Frank,'Times New Roman',serif;color:var(--blue);text-align
 h2 small{display:block;font:700 18px/1.3 Heebo,Arial,sans-serif;color:var(--brown)}
 h3{font-weight:900;font-size:20px;color:var(--red);padding-top:10px}
 .next{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
-.next .l{font-weight:700;font-size:18px;color:var(--brown)}
+.next .l{white-space:nowrap;font-weight:700;font-size:18px;color:var(--brown)}
 .next .n{font:900 42px/1.05 Frank,'Times New Roman',serif;color:var(--blue)}
 .next .n.long{font-size:32px}
 .next .t{direction:ltr;text-align:left;font-weight:900;font-size:52px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
