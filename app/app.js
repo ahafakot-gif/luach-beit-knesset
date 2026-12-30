@@ -71,7 +71,7 @@
     day: function (t, info) {
       var holy = info.status.holy, d = holy ? info.status.holyDate : C.dateOnly(t), out = [], np = nextPrayer(t);
       // אחרי התפילה האחרונה של היום — מציגים כבר את מחר
-      var tom = !holy && np && days(t, np.at) === 1 && !lessonsOn(d).some(function (p) { return p.at > t; });
+      var tom = !holy && np && days(t, np.at) === 1 && t > C.zmanimFor(data, t).shkia && !lessonsOn(d).some(function (p) { return p.at > t; });
       if (tom) { d = C.addDays(d, 1); info = C.dayInfo(data, new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); }
       if (np) out.push('<section class="p next"><div><p class="l">התפילה הבאה</p><p class="n' + (np.name.length > 7 ? ' long' : '') + '">' + H(np.name) + '</p>' + (np.desc ? '<p class="d">' + H(np.desc) + '</p>' : '') + '</div><div><p class="t">' + hm(np.at) + '</p><p class="w">' + until(t, np.at) + '</p></div></section>');
       var all = C.withFast(data, d, C.itemsForDate(data, 'prayers', d)).map(function (p) { return { at: p.at, p: p }; })
