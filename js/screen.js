@@ -8,7 +8,6 @@
   if (params.get('sim')) C.setSimulated(params.get('sim'));
   const PREVIEW = params.get('preview') === '1';
   const FORCE = params.get('screen'); // להצגת מסך מסוים בתצוגה מקדימה
-  if (params.get('pl') === '2') document.documentElement.classList.add('stones'); // השוואה: שמות על אבנים
 
   let data = C.defaultData();
   let queue = [], qi = -1, slotEnd = 0, slotStart = 0, subTimer = null, errors = 0;

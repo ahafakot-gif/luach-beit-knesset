@@ -819,7 +819,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look { --ink: var(--t-nm); --blue: var(--t-tm); --blue2: var(--t-nm); --brown: var(--t-nt); --red: #a00c0c; }
 .look .panel { padding: 18px 34px; }
 .look .panel h3 { color: var(--t-hd); font-size: 58px; line-height: 1.1; margin-bottom: 2px; }
-.look .h3note, .look .panel h3 small { color: var(--t-nt); }
+.look .h3note, .look .panel h3 small { color: var(--t-nt); font-size: .82em; font-weight: 900; }
 .look .rows li { border-bottom-color: rgba(90,62,10,.6); }
 .look .rows li .nm, .look .rows li .tm, .look .rows li .tms { flex: none; }
 .look .rows li.subh span { color: var(--t-hd); }
@@ -828,14 +828,14 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .pray-even .list-box { font-size: 124px; }
 .look .pray-even .rows li { line-height: 1; padding: 0 .06em; gap: 14px; }
 .look .pray-even .rows .nm { line-height: 1; }
-.look .pray-even .rows .nm em.inl { font-size: .44em; font-weight: 900; }
-.look .pray-even .rows .nm small { font-size: .46em; font-weight: 900; line-height: 1.1; }
+.look .pray-even .rows .nm em.inl { font-size: .54em; font-weight: 900; }
+.look .pray-even .rows .nm small { font-size: .54em; font-weight: 900; line-height: 1.1; }
 .look .pray-even .rows li .tm { font-size: 1.06em; min-width: 0; }
 /* שיעור: השם והשעה בשורה אחת, הימים והרב מתחת */
 .look .rows li.les { display: block; padding: .04em .06em .06em; }
 .look .rows li.les .l1 { display: flex; justify-content: space-between; align-items: center; }
 .look .rows li.les .l1 .tm { margin-right: .2em; }
-.look .rows li.les .l2 { font-size: .5em; font-weight: 900; line-height: 1.16; color: var(--t-nt); white-space: nowrap; }
+.look .rows li.les .l2 { font-size: .56em; font-weight: 900; line-height: 1.16; color: var(--t-nt); white-space: nowrap; }
 
 /* שבת */
 .look .shab-day .panel h3 { font-size: 62px; height: 76px; }
@@ -843,7 +843,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .shab-day .rows li { line-height: 1.02; padding: .01em .06em; gap: 12px; }
 .look .shab-day .rows .nm { line-height: 1.02; }
 .look .shab-day .rows .tm { font-size: 1.06em; }
-.look .shab-day .rows .nm em.inl { font-size: .58em; font-weight: 900; }
+.look .shab-day .rows .nm em.inl { font-size: .64em; font-weight: 900; }
 .look .shab-day .rows li.subh span { font-size: .72em; }
 
 /* זמני היום */
@@ -895,11 +895,3 @@ html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(45px
 html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41px * var(--kf, 1)); height: calc(62px * var(--kf, 1)); line-height: calc(62px * var(--kf, 1)); margin: calc(-10px * var(--kf, 1)) 0; }
 .look .pqtree .leaf .lc { zoom: .46 !important; right: 30px !important; bottom: 16px !important; z-index: 1; }
 .look .pqtree .leaf .orn { display: none; }
-
-/* שמות על אבן ירושלמית: אבן מסותתת עם מסגרת זהב דקה. תמונות קטנות, בלי פילטרים — קל גם לאייפד הישן */
-html.stones.look.tall .pqtree .leaf.pq, html.stones.look .pqtree .leaf.pq, html.stones.look .pqtree .leaf.pq-l, html.stones.look .pqtree .leaf.pq-r {
-  border: 3px solid #b8892b !important; border-radius: 9px !important; box-shadow: 0 0 0 1px #6f4f12, inset 0 0 0 1px rgba(255,244,205,.8), 0 9px 12px rgba(50,32,6,.45) !important; background: #f3e2bd url(../img/stone1.jpg) 50% 50% / 100% 100% no-repeat !important; padding: 0 66px 0 22px !important; }
-html.stones.look .pqtree .leaf.pq:nth-child(4n+2) { background-image: url(../img/stone2.jpg) !important; }
-html.stones.look .pqtree .leaf.pq:nth-child(4n+3) { background-image: url(../img/stone3.jpg) !important; }
-html.stones.look .pqtree .leaf.pq:nth-child(4n+4) { background-image: url(../img/stone4.jpg) !important; }
-html.stones.look .pqtree .leaf.pq:nth-child(n+5):nth-child(-n+8) { background-position: 50% 50% !important; }
