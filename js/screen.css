@@ -862,7 +862,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .plaque .pl-body > div { flex: none; white-space: nowrap; }
 .look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
 .look .plaque { padding-top: 2px !important; padding-bottom: 4px !important; }
-.look .plaque .pl-body { font-size: 80px; max-width: 850px; line-height: 1; }
+.look .plaque .pl-body { font-size: 80px; max-width: 752px; line-height: 1; }
 .look .plaque .pl-lead { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nt); font-size: .5em; line-height: 1; }
 .look .plaque .pl-date { color: var(--t-dt); font-size: .62em; line-height: 1.14; overflow: hidden; }
 .look .plaque .pl-date span { color: var(--t-nt); }
