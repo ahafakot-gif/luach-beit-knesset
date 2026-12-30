@@ -66,6 +66,14 @@
   }
   function azCard(e, t) { return '<div class="az"><div><p class="l">' + esc(azWhen(e, t)) + '</p><p class="n">' + H(C.iluyLine(e)) + '</p></div>' + CANDLE + '</div>'; }
 
+  // זמני היום — אותם שמות, אותו סדר ואותו חישוב כמו במסך "זמני היום" (js/screen.js, screenZmanim)
+  function zmanRows(d) {
+    var z = C.zmanimFor(data, d), holy = C.dayInfo(data, new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)).status.holy;
+    return [['עלות השחר', z.alot], ['טלית ותפילין', z.misheyakir], ['הנץ החמה', z.netz], ['סוף זמן ק"ש מג"א', z.shma_mga], ['סוף זמן ק"ש גר"א', z.shma_gra], ['סוף זמן תפילה', z.tfila_gra],
+      ['חצות היום', z.chatzot], ['מנחה גדולה', z.mincha_g], ['מנחה קטנה', z.mincha_k], ['פלג המנחה', z.plag], ['שקיעה', z.shkia], ['צאת הכוכבים', z.tzeit]]
+      .filter(function (x) { return x[1] && !(holy && /תפילין/.test(x[0])); });
+  }
+
   /* ---------- מסכים ---------- */
   var V = {
     day: function (t, info) {
@@ -84,12 +92,17 @@
       var wk = C.iluyForNow(data, t).week.filter(function (e) { return days(t, e.yDate.greg()) >= 0; });
       if (wk.length) out.push('<button type="button" class="p az" data-go="iluy">' + azCard(wk[0], t).replace(/^<div class="az">|<\/div>$/g, '') + '</button>');
       C.activeMessages(data, t, holy).filter(function (m) { return !isMemorial(m); }).forEach(function (m) { out.push(msgHtml(m)); });
-      var z = C.zmanimFor(data, tom ? d : t);
-      out.push(panel(tom ? 'זמני מחר' : 'זמני היום', list([['עלות השחר', z.alot], ['טלית ותפילין', z.misheyakir], ['הנץ החמה', z.netz], ['סוף זמן ק"ש מג"א', z.shma_mga], ['סוף זמן ק"ש גר"א', z.shma_gra], ['סוף זמן תפילה', z.tfila_gra], ['חצות היום', z.chatzot], ['מנחה גדולה', z.mincha_g], ['מנחה קטנה', z.mincha_k], ['פלג המנחה', z.plag], ['שקיעה', z.shkia], ['צאת הכוכבים', z.tzeit]]
-        .filter(function (x) { return !(holy && /תפילין/.test(x[0])); }).map(function (x) { return row(x[0], x[1]); }))));
       var det = C.dayDetails(data, info);
       if (det.length) out.push(panel(tom ? 'מחר בתפילה' : 'היום בתפילה', '<div class="tags">' + det.map(function (x) { return '<span>' + H(x) + '</span>'; }).join('') + '</div>'));
       return out.join('');
+    },
+    zmanim: function (t) {
+      var d = C.dateOnly(t), m = C.addDays(d, 1), a = zmanRows(d), b = zmanRows(m);
+      var nx = a.concat(b).filter(function (x) { return x[1] >= t; })[0];
+      var part = function (g, title) { return panel(title, list(g.map(function (x) { return row(x[0], x[1], '', '', x === nx); }))); };
+      var sub = function (x) { return '<small>' + dayName(x) + ', ' + esc(hebDay(x)) + '</small>'; };
+      return '<section class="p next"><div><p class="l">הזמן הבא</p><p class="n long">' + H(nx[0]) + '</p></div><div><p class="t">' + hm(nx[1]) + '</p><p class="w">' + until(t, nx[1]) + '</p></div></section>'
+        + part(a, 'זמני היום' + sub(d)) + part(b, 'זמני מחר' + sub(m));
     },
     shabbat: function (t) {
       var s = C.shabbatInfo(data, t), rtMode = data.settings.havdalahMode === 'rt', end = rtMode ? s.rt : s.havdalah;
@@ -173,7 +186,13 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheet').hidden) close(); });
 
   /* ---------- הפעלה ---------- */
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function (e) { console.error(e); });
+  if ('serviceWorker' in navigator) {
+    // גרסה חדשה של הדף: נטענת לבד, גם אם האפליקציה נשארה פתוחה ברקע
+    var had = !!navigator.serviceWorker.controller, reg = null, done = false;
+    navigator.serviceWorker.register('sw.js').then(function (r) { reg = r; }).catch(function (e) { console.error(e); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had && !done) { done = true; location.reload(); } had = true; });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && reg) reg.update().catch(function () { }); });
+  }
   go(location.hash.slice(1), true); load();
   setInterval(draw, 1000);
   setInterval(load, 10 * 6e4);
