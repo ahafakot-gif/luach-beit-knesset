@@ -1,5 +1,5 @@
 /* שומר עותק אחרון כדי שהלוח ייפתח גם בלי אינטרנט. קודם תמיד מהרשת, כדי שהזמנים יהיו כמו במסך. */
-var NAME = 'mitpalelim-1';
+var NAME = 'mitpalelim-2';
 var FILES = ['./', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', '../js/hebcal.min.js', '../js/core.js', '../data.json', '../zmanim.json', '../img/stone.jpg',
   'fonts/heebo-hebrew-500-normal.woff2', 'fonts/heebo-latin-500-normal.woff2', 'fonts/heebo-latin-700-normal.woff2', 'fonts/heebo-latin-900-normal.woff2',
   '../fonts/heebo-hebrew-700-normal.woff2', '../fonts/heebo-hebrew-900-normal.woff2', '../fonts/frank-ruhl-libre-hebrew-900-normal.woff2'];
@@ -11,7 +11,8 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   var key = e.request.url.split(/[?#]/)[0];
   e.respondWith(caches.open(NAME).then(function (c) {
-    var net = fetch(e.request).then(function (r) { if (r.ok) c.put(key, r.clone()); return r; });
+    // קוד ונתונים — תמיד לבדוק אם יש גרסה חדשה
+    var net = (/\.(js|css|json|webmanifest)$/.test(key) ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request)).then(function (r) { if (r.ok) c.put(key, r.clone()); return r; });
     net.catch(function () { });
     return c.match(key).then(function (old) {
       if (!old) return net;

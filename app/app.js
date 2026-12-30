@@ -137,7 +137,9 @@
     var key = tab + C.hm(t) + t.getDate(); if (key === shown) return; shown = key;
     var info = C.dayInfo(data, t), s = data.settings, rl = String(s.rightText || '').split('\n').filter(function (x) { return x.trim(); });
     $('shul').textContent = heb(s.name) || 'לוח בית הכנסת'; $('rav').textContent = heb(rl[rl.length - 1] || '');
-    $('date').textContent = info.weekdayName + ', ' + heb(info.hebDate);
+    // אחרי השקיעה התאריך העברי כבר של מחר — לכן "ליל חמישי" ולא "יום רביעי"
+    var eve = !info.status.holy && t >= C.zmanimFor(data, t).shkia;
+    $('date').textContent = (eve ? (t.getDay() === 6 ? 'מוצאי שבת' : 'ליל ' + DAYS[t.getDay() + 1]) : info.weekdayName) + ', ' + heb(info.hebDate);
     $('extra').textContent = [info.parasha].concat(info.eventNames).filter(Boolean).map(heb).join(' · ');
     try { $('main').innerHTML = V[tab](t, info); } catch (e) { console.error(e); $('main').innerHTML = '<p class="wait">משהו השתבש בהצגת הזמנים. ננסה שוב בעוד רגע.</p>'; }
   }
