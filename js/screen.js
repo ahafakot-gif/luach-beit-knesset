@@ -57,7 +57,9 @@
     const els = Array.prototype.slice.call(((root && root.querySelectorAll) ? root : document).querySelectorAll('.fit'));
     const sizes = els.map(el => parseFloat(el.dataset.fs || getComputedStyle(el).fontSize));
     els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
-    const over = el => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+    // רשימה: מודדים את השורות עצמן. scrollHeight סופר גם אוויר ריק מתחת לאותיות, ואז הכתב יוצא קטן סתם
+    const tall = el => el.classList.contains('list-box') && el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
+    const over = el => tall(el) > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
     els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
       if (sizes[i] <= mn || !over(el)) return;
@@ -71,6 +73,8 @@
   // הגופנים נטענים אחרי ההצגה הראשונה — אז מודדים שוב, כדי ששום דבר לא ייחתך
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => autofit()));
   addEventListener('load', () => setTimeout(() => autofit(), 300));
+  // גופן שהגיע מאוחר (רק כשהטקסט הראשון הופיע) — מודדים שוב, אחרת הסיבוב הראשון קטן מדי
+  try { document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => autofit())); } catch (e) { }
 
   /* ---------- כותרת ---------- */
   function renderHeader(info) {
