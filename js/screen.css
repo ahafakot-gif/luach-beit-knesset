@@ -880,7 +880,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look #top { grid-template-columns: 1fr 1060px 1fr !important; }
 .look #parashaLine { max-width: 1060px; font-size: 42px; line-height: 1.06; }
 .look #hhmm, .look #ss { line-height: .76; }
-.look #clock { margin-top: 6px !important; }
+.look #clock { margin-top: 11px !important; }
 .look #dateLine { font-size: 40px !important; line-height: 1.12; margin: 2px 0 0 !important; font-weight: 900; }
 .look #shulName .fl-sub { font-size: 40px; font-weight: 900; line-height: 1; }
 .look #ticker { font-size: 44px !important; }
