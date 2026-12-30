@@ -807,6 +807,95 @@ html.tall .pray-even .rows .nm small { font-size: .56em; }
 html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 
 /* החלפת שמות בעלים ובשלט: הטקסט לא נעלם עד הסוף — מתעמעם קצת ומיד מופיע השם הבא, בלי רגע ריק */
-.leaf .lt.fadeout, .plaque .pl-body.fadeout { opacity: .25 !important; transition: opacity .3s ease; }
-.leaf .lt.fadein, .plaque .pl-body.fadein { animation: fadeSoft .45s ease both !important; }
+.leaf .lt.fadeout, .plaque-wrap .pl-side.fadeout, .plaque .pl-body.fadeout { opacity: .25 !important; transition: opacity .3s ease; }
+.leaf .lt.fadein, .plaque-wrap .pl-side.fadein, .plaque .pl-body.fadein { animation: fadeSoft .45s ease both !important; }
 @keyframes fadeSoft { from { opacity: .25; } to { opacity: 1; } }
+
+/* =====================================================================
+   אותיות לקריאה מרחוק (30.12): אותו רקע, אותן מסגרות — רק האותיות כהות, עבות וגדולות
+   שמות בשחור, שעות וכותרות בכחול כהה
+   ===================================================================== */
+.look { --t-nm: #000; --t-tm: #06225c; --t-nt: #1c1206; --t-hd: #06225c; --t-dt: #7d0a0a; }
+.look { --ink: var(--t-nm); --blue: var(--t-tm); --blue2: var(--t-nm); --brown: var(--t-nt); --red: #a00c0c; }
+.look .panel { padding: 18px 34px; }
+.look .panel h3 { color: var(--t-hd); font-size: 58px; line-height: 1.1; margin-bottom: 2px; }
+.look .h3note, .look .panel h3 small { color: var(--t-nt); font-size: .82em; font-weight: 900; }
+.look .rows li { border-bottom-color: rgba(90,62,10,.6); }
+.look .rows li .nm, .look .rows li .tm, .look .rows li .tms { flex: none; }
+.look .rows li.subh span { color: var(--t-hd); }
+
+/* תפילות ושיעורים */
+.look .pray-even .list-box { font-size: 124px; }
+.look .pray-even .rows li { line-height: 1; padding: 0 .06em; gap: 14px; }
+.look .pray-even .rows .nm { line-height: 1; }
+.look .pray-even .rows .nm em.inl { font-size: .54em; font-weight: 900; }
+.look .pray-even .rows .nm small { font-size: .54em; font-weight: 900; line-height: 1.1; }
+.look .pray-even .rows li .tm { font-size: 1.06em; min-width: 0; }
+/* שיעור: השם והשעה בשורה אחת, הימים והרב מתחת */
+.look .rows li.les { display: block; padding: .04em .06em .06em; }
+.look .rows li.les .l1 { display: flex; justify-content: space-between; align-items: center; }
+.look .rows li.les .l1 .tm { margin-right: .2em; }
+.look .rows li.les .l2 { font-size: .56em; font-weight: 900; line-height: 1.16; color: var(--t-nt); white-space: nowrap; }
+
+/* שבת */
+.look .shab-day .panel h3 { font-size: 62px; height: 76px; }
+.look .shab-day .list-box { font-size: 104px; }
+.look .shab-day .rows li { line-height: 1.02; padding: .01em .06em; gap: 12px; }
+.look .shab-day .rows .nm { line-height: 1.02; }
+.look .shab-day .rows .tm { font-size: 1.06em; }
+.look .shab-day .rows .nm em.inl { font-size: .64em; font-weight: 900; }
+.look .shab-day .rows li.subh span { font-size: .72em; }
+
+/* זמני היום */
+html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0,1fr); gap: 34px; }
+.look .zpanel { padding: 18px 22px !important; }
+.look .zbox { font-size: 74px; }
+.look .zdiv { margin: 10px 10px; }
+.look .zrows li { grid-template-columns: 1fr auto; column-gap: 14px; padding: .06em .14em; }
+
+/* מסך הזיכרון */
+.look .pq-top { color: var(--t-hd); font-size: 50px; }
+.look .pqtree .lf-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
+.look .pqtree .lf-par { font-weight: 900; color: var(--t-nm); }
+.look .pqtree .lf-date { font-weight: 900; color: var(--t-dt); }
+/* השלט התחתון: אותו גודל, בלי עיטורים בפינות. בפנים שם ותאריך, ומשני הצדדים כתב גדול על הקיר */
+.look .plaque { padding: 0 92px 0 22px !important; }
+.look .plaque .orn { display: none; }
+.look .plaque .pl-candle { right: 34px !important; bottom: 2px !important; }
+.look .plaque .pl-body, html.look.tall .plaque .pl-body { font-size: 84px; max-width: none; line-height: 1; height: 138px !important; justify-content: center; gap: 0; }
+.look .plaque .pl-body > div { flex: none; white-space: nowrap; }
+.look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); line-height: 1; }
+.look .plaque .pl-date, html.look.tall .plaque .pl-date { color: var(--t-dt); font-size: 54px; line-height: 1; overflow: visible; margin: 0; }
+.look .pl-side { position: absolute; top: 4px; width: 392px; height: 142px; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap;
+  font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: 60px; line-height: 1.12; color: var(--t-hd); text-shadow: 0 2px 0 #fffaf0; }
+.look .pl-lead { right: 0; } .look .pl-donor { left: 0; }
+
+/* הודעות, אזכרות, חגים */
+.look .ml-name { background: none; filter: none; color: var(--t-nm); font-family: Heebo, Arial, sans-serif; }
+.look .ml-tnzvh { background: none; color: var(--t-nt); }
+.look .ml-lead, .look .ml-plain { font-weight: 900; }
+.look .ml-lead { font-size: .72em; }
+.look .yz-wrap .yz-name { font-family: Heebo, Arial, sans-serif; }
+.look .yz-wrap .yz-lead, .look .yz-wrap .yz-donor, .look .yz-wrap .yz-died { font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: .6em; line-height: 1.2; }
+.look .title small { font-size: 40px !important; font-weight: 900; }
+.look .chag-end, .look .chag-end b { color: var(--t-nm); }
+
+/* פס עליון ותחתון: התאריך, הפרשה והשורות בצדדים גדולים יותר, השעון נשאר באותו גודל */
+.look #top { grid-template-columns: 1fr 1060px 1fr !important; }
+.look #parashaLine { max-width: 1060px; font-size: 42px; line-height: 1.06; }
+.look #hhmm, .look #ss { line-height: .76; }
+.look #clock { margin-top: 11px !important; }
+.look #dateLine { font-size: 40px !important; line-height: 1.12; margin: 2px 0 0 !important; font-weight: 900; }
+.look #shulName .fl-sub { font-size: 40px; font-weight: 900; line-height: 1; }
+.look #ticker { font-size: 44px !important; }
+
+/* =====================================================================
+   מסך הזיכרון בלי עץ (30.12): 12 לוחיות גדולות, מסגרת, שם ונר
+   ===================================================================== */
+html.look.tall .pqtree .leaf.pq, html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 0 64px 0 18px !important;
+  border: 5px solid #6b4a1c !important; border-radius: 28px !important; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 6px #c8992f, 0 10px 16px rgba(60,40,10,.28) !important; background: linear-gradient(180deg, #fffef9, #f8efd8) !important; }
+html.look .pqtree .lf-name, html.look.tall .pqtree .lf-name { font-size: calc(66px * var(--kf, 1)); height: calc(99px * var(--kf, 1)); line-height: calc(99px * var(--kf, 1)); margin: calc(-20px * var(--kf, 1)) 0; }
+html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(45px * var(--kf, 1)); height: calc(68px * var(--kf, 1)); line-height: calc(68px * var(--kf, 1)); margin: calc(-12px * var(--kf, 1)) 0; }
+html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41px * var(--kf, 1)); height: calc(62px * var(--kf, 1)); line-height: calc(62px * var(--kf, 1)); margin: calc(-10px * var(--kf, 1)) 0; }
+.look .pqtree .leaf .lc { zoom: .46 !important; right: 30px !important; bottom: 16px !important; z-index: 1; }
+.look .pqtree .leaf .orn { display: none; }

@@ -29,13 +29,18 @@
     // העץ מקבל את רוב הגובה הנוסף (השלט התחתון נשאר בגודל של הטלוויזיה) — כך אין רווח ריק מתחת לעץ
     const ky = (616 + ex * .8) / 616;
     st.style.setProperty('--ky', ky.toFixed(4));
-    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה העלה (120 כפול ky, פחות הריפוד)
-    st.style.setProperty('--kf', Math.max(1, Math.min(1.55, (120 * ky - 22) / 96)).toFixed(4));
-    st.style.setProperty('--lw', ex > 0 ? '44px' : '0px'); // במסך גבוה הלוחיות רחבות יותר
+    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (168 כפול ky, פחות הריפוד)
+    st.style.setProperty('--kf', Math.max(1, Math.min(1.5, (168 * ky - 18) / 158)).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
-  addEventListener('resize', fit); fit();
+  // גודל המסך השתנה — שוכחים את הגדלים שהותאמו ומודדים מחדש
+  addEventListener('resize', () => {
+    fit();
+    document.querySelectorAll('.fit').forEach(el => { delete el.dataset.fs; el.style.fontSize = ''; });
+    requestAnimationFrame(() => autofit());
+  });
+  fit();
 
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
   // הבהוב טבעי של הלהבה
@@ -55,7 +60,9 @@
     const els = Array.prototype.slice.call(((root && root.querySelectorAll) ? root : document).querySelectorAll('.fit'));
     const sizes = els.map(el => parseFloat(el.dataset.fs || getComputedStyle(el).fontSize));
     els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
-    const over = el => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+    // רשימה: מודדים את השורות עצמן. scrollHeight סופר גם אוויר ריק מתחת לאותיות, ואז הכתב יוצא קטן סתם
+    const tall = el => el.classList.contains('list-box') && el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
+    const over = el => tall(el) > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
     els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
       if (sizes[i] <= mn || !over(el)) return;
@@ -69,6 +76,8 @@
   // הגופנים נטענים אחרי ההצגה הראשונה — אז מודדים שוב, כדי ששום דבר לא ייחתך
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => autofit()));
   addEventListener('load', () => setTimeout(() => autofit(), 300));
+  // גופן שהגיע מאוחר (רק כשהטקסט הראשון הופיע) — מודדים שוב, אחרת הסיבוב הראשון קטן מדי
+  try { document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => autofit())); } catch (e) { }
 
   /* ---------- כותרת ---------- */
   function renderHeader(info) {
@@ -147,9 +156,9 @@
   // כל השורות בצד באותו רוחב
   function fitHeaderLines() {
     const pl = $('parashaLine'); pl.style.fontSize = ''; pl.style.whiteSpace = 'nowrap';
-    let fs = 32; while (pl.scrollWidth > pl.clientWidth + 1 && fs > 24) { fs -= 1; pl.style.fontSize = fs + 'px'; }
+    let fs = 42; while (pl.scrollWidth > pl.clientWidth + 1 && fs > 24) { fs -= 1; pl.style.fontSize = fs + 'px'; }
     // שתי השורות בכל צד — בדיוק באותו רוחב (מודדים בעותק נסתר, בלי הבהוב)
-    const TARGET = 360;
+    const TARGET = 390;
     const meas = document.createElement('span');
     meas.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:40px;left:-9999px;top:0';
     $('stage').appendChild(meas);
@@ -164,7 +173,7 @@
       });
     });
     // צד שמאל — שתי השורות באותו רוחב בדיוק, וקצת צר מצד ימין כדי שהגודל יהיה דומה
-    const LEFT_W = 300;
+    const LEFT_W = 390;
     document.querySelectorAll('#leftText .fl').forEach(el => {
       meas.style.fontFamily = getComputedStyle(el).fontFamily; meas.style.fontWeight = getComputedStyle(el).fontWeight;
       meas.style.fontSize = '40px'; meas.innerHTML = el.innerHTML;
@@ -276,6 +285,8 @@
       const allWeek = p.weekdays && [0, 1, 2, 3, 4].every(i => p.weekdays.includes(i));
       const days = (p.weekdays && p.weekdays.length && p.weekdays.length < 6 && !allWeek) ? 'בימים ' + p.weekdays.map(i => ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'][i]).join(' ') + ' בלבד' : '';
       const sub = [p.desc, days].filter(Boolean).join(' · ');
+      // שיעור: השם והשעה בשורה אחת, הימים והרב מתחת לכל הרוחב
+      if (withTeacher) return `<li class="les ${cls}"><div class="l1"><span class="nm">${esc(p.name)}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></div>${sub ? `<div class="l2">${esc(sub)}</div>` : ''}${p.teacher ? `<div class="l2">${esc(p.teacher)}</div>` : ''}</li>`;
       const teach = withTeacher && p.teacher ? `<small class="teach">${esc(p.teacher)}</small>` : '';
       const subH = sub ? ((withTeacher || sub.length > 12) ? `<small>${esc(sub)}</small>` : ` <em class="inl">${esc(sub)}</em>`) : ''; // הערה ארוכה — בשורה קטנה מתחת
       return `<li class="${cls}"><span class="nm">${esc(p.name)}${subH}${teach}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></li>`;
@@ -308,15 +319,8 @@
   }
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
-  // מיקומי עלים (right, top, width) — סדר המילוי מהאמצע החוצה
-  // 14 עלים — כנפיים כמו בלוח ניסן: מכל צד 4 פנימיים ו-3 חיצוניים, מסביב לנר הנשמה
-  const LEAVES = (() => {
-    const W = 1832, LW = 330, L = [];
-    const inner = [[492, 70], [492, 202], [492, 334], [492, 466]], outer = [[152, 136], [152, 268], [152, 400]];
-    const order = [inner[0], outer[0], inner[1], outer[1], inner[2], outer[2], inner[3]];
-    order.forEach(([x, y]) => { L.push([x, y, LW, 'r']); L.push([W - x - LW, y, LW, 'l']); });
-    return L;
-  })();
+  // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
+  const LEAVES = [72, 250, 428].reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
@@ -363,7 +367,7 @@
       return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
-      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
+      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
     // רק השמות מתחלפים — הנרות נשארים דולקים
     // כל העלים מתחלפים יחד ברגע אחד: מחליפים את כל הטקסטים, מתאימים גופן פעם אחת, ואז מציגים
     const swapNames = list => {
@@ -378,22 +382,33 @@
         tx.forEach(t => t.classList.remove('fadeout')); void box.offsetWidth; tx.forEach(t => t.classList.add('fadein'));
       }, 300);
     };
-    // כל עמוד מלא (14 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
+    // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
-    const plaque = e => e ? `<div class="pl-lead">${week.includes(e) ? 'אזכרת השבוע · לעילוי נשמת' : 'לעילוי נשמת'}</div>
-        <div class="pl-name">${esc(C.iluyLine(e))}</div>
-        <div class="pl-date">${esc(dateOf(e))}${e.donor ? ` · <span>נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
-      : `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
+    // השלט התחתון: בפנים רק השם והתאריך, גדולים. "אזכרת השבוע" והתורם — על הקיר משני הצדדים
+    const plaque = e => e ? `<div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}</div>`
+      : `<div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
+    const plLead = e => (e && week.includes(e) ? '<div>אזכרת השבוע</div>' : '') + '<div>לעילוי נשמת</div>';
+    const plDonor = e => e && e.donor ? `<div>נתרם ע"י</div><div>${esc(e.donor)}</div>` : '';
+    const swapPlaque = e => {
+      const wrap = document.querySelector('.plaque-wrap'); if (!wrap) return;
+      const parts = [[wrap.querySelector('.pl-body'), plaque], [wrap.querySelector('.pl-lead'), plLead], [wrap.querySelector('.pl-donor'), plDonor]];
+      parts.forEach(([w]) => { w.classList.remove('fadein'); w.classList.add('fadeout'); });
+      setTimeout(() => {
+        parts.forEach(([w, f]) => { w.innerHTML = f(e); }); autofit(wrap);
+        parts.forEach(([w]) => w.classList.remove('fadeout')); void wrap.offsetWidth; parts.forEach(([w]) => w.classList.add('fadein'));
+      }, 300);
+    };
     let pi = 0, fi = 0;
     subTimer = setInterval(() => {
-      if (featured.length > 1) { fi = (fi + 1) % featured.length; const w = document.querySelector('.plaque .pl-body'); if (w) { w.classList.remove('fadein'); w.classList.add('fadeout'); setTimeout(() => { w.innerHTML = plaque(featured[fi]); delete w.dataset.fs; autofit(w.parentNode); w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein'); }, 300); } }
+      if (featured.length > 1) { fi = (fi + 1) % featured.length; swapPlaque(featured[fi]); }
       // העלים מתחלפים באמצע בין שתי החלפות של השלט התחתון — לא באותו רגע, כדי שלא יהיה עומס
       if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
     }, swap);
     return `<div class="iluy-tree">
-        <div class="tree-area pqtree"><img class="trunk" src="img/trunk.svg" alt=""><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
-        <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
+        <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
+        <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div>
+          <div class="pl-side pl-lead fit">${plLead(featured[0])}</div><div class="pl-side pl-donor fit">${plDonor(featured[0])}</div></div>
       </div>`;
   }
 
