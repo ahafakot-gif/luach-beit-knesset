@@ -859,6 +859,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .pqtree .lf-par { font-weight: 900; color: var(--t-nm); }
 .look .pqtree .lf-date { font-weight: 900; color: var(--t-dt); }
 /* השלט התחתון */
+.look .plaque .pl-body > div { flex: none; white-space: nowrap; }
 .look .plaque .pl-name { font-family: Heebo, Arial, sans-serif; font-weight: 900; color: var(--t-nm); }
 .look .plaque { padding-top: 2px !important; padding-bottom: 4px !important; }
 .look .plaque .pl-body { font-size: 80px; max-width: 850px; line-height: 1; }
