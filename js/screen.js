@@ -10,7 +10,7 @@
   const FORCE = params.get('screen'); // להצגת מסך מסוים בתצוגה מקדימה
   // צבע האותיות (1 שחור וכחול, 2 כחול ואדום, 3 הכל שחור) — הרקע והמסגרות לא משתנים
   const LOOK = /^[123]$/.test(params.get('look') || '') ? params.get('look') : '1';
-  document.documentElement.classList.add('look', 'look' + LOOK);
+  document.documentElement.classList.add('look', 'look' + LOOK, 'pl' + (/^[123]$/.test(params.get('pl') || '') ? params.get('pl') : '1'));
 
   let data = C.defaultData();
   let queue = [], qi = -1, slotEnd = 0, slotStart = 0, subTimer = null, errors = 0;
@@ -32,9 +32,8 @@
     // העץ מקבל את רוב הגובה הנוסף (השלט התחתון נשאר בגודל של הטלוויזיה) — כך אין רווח ריק מתחת לעץ
     const ky = (616 + ex * .8) / 616;
     st.style.setProperty('--ky', ky.toFixed(4));
-    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה העלה (120 כפול ky, פחות הריפוד)
-    st.style.setProperty('--kf', Math.max(1, Math.min(1.55, (120 * ky - 22) / 96)).toFixed(4));
-    st.style.setProperty('--lw', ex > 0 ? '44px' : '0px'); // במסך גבוה הלוחיות רחבות יותר
+    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (168 כפול ky, פחות הריפוד)
+    st.style.setProperty('--kf', Math.max(1, Math.min(1.5, (168 * ky - 30) / 133)).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -313,15 +312,8 @@
   }
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
-  // מיקומי עלים (right, top, width) — סדר המילוי מהאמצע החוצה
-  // 14 עלים — כנפיים כמו בלוח ניסן: מכל צד 4 פנימיים ו-3 חיצוניים, מסביב לנר הנשמה
-  const LEAVES = (() => {
-    const W = 1832, LW = 330, L = [];
-    const inner = [[492, 70], [492, 202], [492, 334], [492, 466]], outer = [[152, 136], [152, 268], [152, 400]];
-    const order = [inner[0], outer[0], inner[1], outer[1], inner[2], outer[2], inner[3]];
-    order.forEach(([x, y]) => { L.push([x, y, LW, 'r']); L.push([W - x - LW, y, LW, 'l']); });
-    return L;
-  })();
+  // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
+  const LEAVES = [72, 250, 428].reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
@@ -368,7 +360,7 @@
       return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
-      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:calc(${x}px - var(--lw, 0px) * ${x < 400 || (side === 'l' && x < 1200) ? 1 : 0});top:calc(${y}px * var(--ky, 1));width:calc(${w}px + var(--lw, 0px));${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
+      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
     // רק השמות מתחלפים — הנרות נשארים דולקים
     // כל העלים מתחלפים יחד ברגע אחד: מחליפים את כל הטקסטים, מתאימים גופן פעם אחת, ואז מציגים
     const swapNames = list => {
@@ -383,7 +375,7 @@
         tx.forEach(t => t.classList.remove('fadeout')); void box.offsetWidth; tx.forEach(t => t.classList.add('fadein'));
       }, 300);
     };
-    // כל עמוד מלא (14 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
+    // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
     const plaque = e => e ? `<div class="pl-lead">${week.includes(e) ? 'אזכרת השבוע · לעילוי נשמת' : 'לעילוי נשמת'}</div>
@@ -397,7 +389,7 @@
       if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
     }, swap);
     return `<div class="iluy-tree">
-        <div class="tree-area pqtree"><img class="trunk" src="img/trunk.svg" alt=""><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
+        <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
         <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
       </div>`;
   }
