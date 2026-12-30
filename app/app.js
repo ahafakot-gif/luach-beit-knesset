@@ -69,22 +69,25 @@
   var V = {
     day: function (t, info) {
       var holy = info.status.holy, d = holy ? info.status.holyDate : C.dateOnly(t), out = [], np = nextPrayer(t);
+      // אחרי התפילה האחרונה של היום — מציגים כבר את מחר
+      var tom = !holy && np && days(t, np.at) === 1 && !lessonsOn(d).some(function (p) { return p.at > t; });
+      if (tom) { d = C.addDays(d, 1); info = C.dayInfo(data, new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); }
       if (np) out.push('<section class="p next"><div><p class="l">התפילה הבאה</p><p class="n' + (np.name.length > 7 ? ' long' : '') + '">' + H(np.name) + '</p>' + (np.desc ? '<p class="d">' + H(np.desc) + '</p>' : '') + '</div><div><p class="t">' + hm(np.at) + '</p><p class="w">' + until(t, np.at) + '</p></div></section>');
       var all = C.withFast(data, d, C.itemsForDate(data, 'prayers', d)).map(function (p) { return { at: p.at, p: p }; })
         .concat(lessonsOn(d).map(function (p) { return { at: p.at, p: p, l: 1 }; }))
         .sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-      out.push(panel(holy ? (info.status.isShabbat ? 'שבת בבית הכנסת' : H((info.eventNames[0] || 'החג').replace(/:.*$/, ''))) : 'היום בבית הכנסת',
+      out.push(panel(holy ? (info.status.isShabbat ? 'שבת בבית הכנסת' : H((info.eventNames[0] || 'החג').replace(/:.*$/, ''))) : tom ? 'מחר, ' + dayName(d) : 'היום בבית הכנסת',
         all.length ? list(all.map(function (x) { return row(x.p.name, x.at, x.l ? '' : x.p.desc, x.l ? x.p.teacher : '', np && x.at && +x.at === +np.at && x.p.id === np.id); })) : '<p class="none">אין נתונים להיום</p>'));
       var up = C.upcomingHoliday(data, t);
       if (up) out.push(panel(H(up.name) + '<small>' + (up.daysLeft === 1 ? 'מחר' : 'בעוד ' + up.daysLeft + ' ימים') + ' · ' + esc(hebDay(up.date)) + '</small>', list(up.items.map(function (p) { return row(p.name, p.at, p.desc); }))));
       var wk = C.iluyForNow(data, t).week.filter(function (e) { return days(t, e.yDate.greg()) >= 0; });
       if (wk.length) out.push('<button type="button" class="p az" data-go="iluy">' + azCard(wk[0], t).replace(/^<div class="az">|<\/div>$/g, '') + '</button>');
       C.activeMessages(data, t, holy).filter(function (m) { return !isMemorial(m); }).forEach(function (m) { out.push(msgHtml(m)); });
-      var z = C.zmanimFor(data, t);
-      out.push(panel('זמני היום', list([['עלות השחר', z.alot], ['טלית ותפילין', z.misheyakir], ['הנץ החמה', z.netz], ['סוף זמן ק"ש מג"א', z.shma_mga], ['סוף זמן ק"ש גר"א', z.shma_gra], ['סוף זמן תפילה', z.tfila_gra], ['חצות היום', z.chatzot], ['מנחה גדולה', z.mincha_g], ['מנחה קטנה', z.mincha_k], ['פלג המנחה', z.plag], ['שקיעה', z.shkia], ['צאת הכוכבים', z.tzeit]]
+      var z = C.zmanimFor(data, tom ? d : t);
+      out.push(panel(tom ? 'זמני מחר' : 'זמני היום', list([['עלות השחר', z.alot], ['טלית ותפילין', z.misheyakir], ['הנץ החמה', z.netz], ['סוף זמן ק"ש מג"א', z.shma_mga], ['סוף זמן ק"ש גר"א', z.shma_gra], ['סוף זמן תפילה', z.tfila_gra], ['חצות היום', z.chatzot], ['מנחה גדולה', z.mincha_g], ['מנחה קטנה', z.mincha_k], ['פלג המנחה', z.plag], ['שקיעה', z.shkia], ['צאת הכוכבים', z.tzeit]]
         .filter(function (x) { return !(holy && /תפילין/.test(x[0])); }).map(function (x) { return row(x[0], x[1]); }))));
       var det = C.dayDetails(data, info);
-      if (det.length) out.push(panel('היום בתפילה', '<div class="tags">' + det.map(function (x) { return '<span>' + H(x) + '</span>'; }).join('') + '</div>'));
+      if (det.length) out.push(panel(tom ? 'מחר בתפילה' : 'היום בתפילה', '<div class="tags">' + det.map(function (x) { return '<span>' + H(x) + '</span>'; }).join('') + '</div>'));
       return out.join('');
     },
     shabbat: function (t) {
