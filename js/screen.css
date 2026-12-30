@@ -807,8 +807,8 @@ html.tall .pray-even .rows .nm small { font-size: .56em; }
 html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 
 /* החלפת שמות בעלים ובשלט: הטקסט לא נעלם עד הסוף — מתעמעם קצת ומיד מופיע השם הבא, בלי רגע ריק */
-.leaf .lt.fadeout, .plaque .pl-body.fadeout { opacity: .25 !important; transition: opacity .3s ease; }
-.leaf .lt.fadein, .plaque .pl-body.fadein { animation: fadeSoft .45s ease both !important; }
+.leaf .lt.fadeout, .plaque-wrap .pl-side.fadeout, .plaque .pl-body.fadeout { opacity: .25 !important; transition: opacity .3s ease; }
+.leaf .lt.fadein, .plaque-wrap .pl-side.fadein, .plaque .pl-body.fadein { animation: fadeSoft .45s ease both !important; }
 @keyframes fadeSoft { from { opacity: .25; } to { opacity: 1; } }
 
 /* =====================================================================
