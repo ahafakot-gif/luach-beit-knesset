@@ -870,7 +870,7 @@ html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0
 .look .pqtree .lf-date { font-weight: 900; color: var(--t-dt); }
 /* השלט התחתון: הכול בפנים, רחב יותר ובכתב גדול */
 .look .plaque-wrap { height: 152px !important; margin-bottom: 12px !important; }
-.look .plaque, html.look.tall .plaque { width: 1420px !important; height: 152px; padding: 0 110px 0 30px !important; }
+.look .plaque, html.look.tall .plaque { width: 1420px !important; height: 152px; }
 .look .plaque .orn { display: none; }
 .look .plaque .pl-candle { right: 40px !important; bottom: 4px !important; }
 .look .plaque .pl-body, html.look.tall .plaque .pl-body { font-family: Heebo, Arial, sans-serif; font-size: 68px; max-width: none; line-height: 1; height: 142px !important; justify-content: center; grid-gap: 0; --lg-gap: 0; gap: 0; }
@@ -911,7 +911,7 @@ html.look.tall .plaque .pl-body { height: calc(142px + var(--ex, 0px) * .12) !im
 /* =====================================================================
    מסך הזיכרון בלי עץ (30.12): 12 לוחיות גדולות, מסגרת, שם ונר
    ===================================================================== */
-html.look.tall .pqtree .leaf.pq, html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 0 64px 0 18px !important;
+html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: calc(168px * var(--ky, 1)) !important; padding: 0 64px 0 18px !important;
   border: 5px solid #6b4a1c !important; border-radius: 28px !important; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 6px #c8992f, 0 10px 16px rgba(60,40,10,.28) !important; background: linear-gradient(180deg, #fffef9, #f8efd8) !important; }
 html.look .pqtree .lf-name, html.look.tall .pqtree .lf-name { font-size: calc(66px * var(--kf, 1)); height: calc(99px * var(--kf, 1)); line-height: calc(99px * var(--kf, 1)); margin: calc(-20px * var(--kf, 1)) 0; }
 html.look .pqtree .lf-par, html.look.tall .pqtree .lf-par { font-size: calc(45px * var(--kf, 1)); height: calc(68px * var(--kf, 1)); line-height: calc(68px * var(--kf, 1)); margin: calc(-12px * var(--kf, 1)) 0; }
@@ -1024,6 +1024,8 @@ html.look.tall .tree-area.pqtree { height: calc(622px + var(--ex, 0px) * .8) !im
 html.look.tall .pqtree .leaf.pq, html.look.tall .pqtree .leaf.pq-l, html.look.tall .pqtree .leaf.pq-r { height: calc(186px * var(--ky, 1)) !important; }
 html.look.tall .plaque-wrap, html.look.tall .plaque { height: calc(188px + var(--ex, 0px) * .12) !important; }
 html.look.tall .plaque .pl-body { height: calc(156px + var(--ex, 0px) * .12) !important; font-size: 82px; }
+html.look.tall .pqtree .leaf .lc { bottom: 58px !important; zoom: .5 !important; }
+html.look.tall .plaque { padding: 0 120px 0 40px !important; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
