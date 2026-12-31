@@ -194,6 +194,7 @@
       havdalah: new Date(tzeitShabbat.getTime() + (s.havdalahMinutes || 0) * 60000),
       rt: new Date(shkia.getTime() + (s.rtMinutes || 72) * zmanit)
     };
+    if (/[?&]z=/.test(location.search)) Object.keys(res).forEach(k => { if (res[k]) res[k] = new Date(res[k].getTime() + 7200000); }); // צילום בלבד, דפדפן בשעון UTC
     // זמנים מהלוח המודפס (אם יש ליום הזה)
     const ov = (global.__ZMO || {})[`${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`];
     if (ov && s.useLuachTimes !== false) {
