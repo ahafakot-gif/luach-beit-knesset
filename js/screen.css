@@ -1174,3 +1174,12 @@ html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 .nx3 .lamp .ner { left: 10px; right: 10px; } .nx3 .lamp .nb { height: 235px; } .nx3 .lamp .nw { bottom: 142px; height: 28px; } .nx3 .lamp .nl { bottom: 160px; width: 112px; height: 224px; margin-left: -56px; } .nx3 .lamp .ng { bottom: 90px; width: 380px; height: 380px; margin-left: -190px; }
 .nx1 .cell .ner { width: 104px; margin-left: -52px; top: 6px; } .nx1 .cell .nl { width: 84px; margin-left: -42px; height: 54%; } .nx1 .cell .ng { width: 340px; height: 340px; margin-left: -170px; }
 .nw-in { top: 28px; bottom: 8px; } .nw-n { font-size: calc(66px * var(--nf, 1)); } .nw-l, .nw-d { font-size: 40px; }
+.nx .pq-top { top: 4px; } .nx-area { top: 66px; height: calc(476px + var(--ex, 0px) * .8); }
+.nx-week { height: calc(220px + var(--ex, 0px) * .1); }
+.nx1 .cell { top: 8px; overflow: hidden; } .nx1 .cell .ner { top: 14px; } .nx1 .cell .nl { height: 50%; } .nx1 .cell .ng { width: 300px; height: 300px; margin-left: -150px; }
+html:not(.tall) .nx1 .cell .nl { width: 74px; margin-left: -37px; }
+.nx3 .nt { width: 560px; } .nx3 .nt1, .nx3 .nt2 { right: 316px; } .nx3 .nt3, .nx3 .nt4 { left: 316px; }
+.nx3 .nt1, .nx3 .nt3 { top: 12%; } .nx3 .nt2, .nx3 .nt4 { top: 49.5%; } .nx3 .nt { height: 38%; }
+html:not(.tall) .nx3 .nt-n { font-size: 68px; } html:not(.tall) .nx3 .nt-p { font-size: 46px; } html:not(.tall) .nx3 .nt-d { font-size: 37px; }
+html:not(.tall) .nx3 .lamp { top: 2%; }
+.nw-in { top: 30px; bottom: 10px; }
