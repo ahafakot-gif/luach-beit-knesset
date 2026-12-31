@@ -83,15 +83,17 @@
     setMode('shabbat', 'shabbat');
     const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah;
     const row = (n, sb, t) => `<li><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
-    const sub = t => `<li class="subh"><span>${esc(t)}</span></li>`;
-    const after = p => p.at && hav && p.at >= hav - 60000, am = p => p.at && p.at.getHours() < 12;
+    const hi = (n, t) => `<li class="next"><span class="nm">${esc(n)}</span><span class="tm">${C.hm(t)}</span></li>`;
+    const after = p => p.at && hav && p.at >= hav - 60000;
+    // שלושה חלקים שמתחלפים, לכל אחד כותרת אחת: ערב שבת, יום השבת, מוצאי שבת
     const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: row(p.name, p.desc, p.at) }))
-      .concat(sh.satLessons.map(p => ({ at: p.at, h: row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) }))).sort((x, y) => (x.at || 0) - (y.at || 0));
-    const p1 = [sub('ערב שבת')].concat(sh.friItems.map(p => row(p.name, '', p.at)), [sub('שבת בבוקר')], day.filter(am).map(x => x.h));
-    const p2 = [sub('אחר הצהריים')].concat(day.filter(x => !am(x)).map(x => x.h), [sub('מוצאי שבת')], sh.satItems.filter(after).map(p => row(p.name, '', p.at)));
-    const part = params.get('part') === '2' ? p2 : p1;
+      .concat(sh.satLessons.map(p => ({ at: p.at, h: row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) }))).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
+    const end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
+    const out = sh.satItems.filter(after).map(p => ({ at: p.at, h: row(p.name, '', p.at) })).concat([{ at: end, h: hi('צאת השבת', end) }, { at: sh.rt, h: row('רבנו תם', '', sh.rt) }]).sort((x, y) => x.at - y.at).map(x => x.h);
+    const parts = { 1: ['ערב שבת', [hi('הדלקת נרות', sh.candle)].concat(sh.friItems.map(p => row(p.name, '', p.at)))], 2: ['יום השבת', day], 3: ['מוצאי שבת', out] };
+    const part = parts[params.get('part')] || parts[1];
     return `<div class="v2-tab shab-day">${v2Title('שבת קודש', [sh.parasha].concat(sh.special).filter(Boolean).join(' · '))}
-      <div class="panel"><div class="fit list-box" data-min="40"><ul class="rows">${part.join('')}</ul></div></div></div>`;
+      <div class="panel"><h3>${part[0]}</h3><div class="fit list-box" data-min="40"><ul class="rows">${part[1].join('')}</ul></div></div></div>`;
   }
   // חג: לכל חג שולחן ותמונה משלו
   function v2Chag(info) {
@@ -391,7 +393,7 @@
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
   // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
-  const LEAVES = (V2 ? [56, 238, 420] : [72, 250, 428]).reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
+  const LEAVES = (V2 ? [54, 245, 436] : [72, 250, 428]).reduce((L, y) => L.concat((V2 ? [0, 468, 936, 1404] : [0, 462, 924, 1386]).map((x, i) => [x, y, V2 ? 456 : 446, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';

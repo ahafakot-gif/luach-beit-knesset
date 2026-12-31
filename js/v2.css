@@ -44,15 +44,16 @@ html.v2.look .v2-tab .list-box { font-size: 112px; }
 .v2 .v2-tab .rows li.subh span { font-size: .66em; }
 
 /* לוחיות השמות: שלוש צורות */
-.v2 #stage.m-iluy .screen { inset: 10px 44px 8px; }
+.v2 #stage.m-iluy .screen { inset: 10px 30px 8px; }
 .v2.look .iluy-tree { gap: 8px; }
-.v2.look .tree-area.pqtree { height: 602px !important; }
+.v2.look .tree-area.pqtree { height: 622px !important; }
 .v2.look .pq-top { top: -6px; }
-html.v2.look .pqtree .leaf.pq, html.v2.look .pqtree .leaf.pq-l, html.v2.look .pqtree .leaf.pq-r { height: 178px !important; padding: 0 72px 0 22px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
-.v2.look .pqtree .leaf .lc { right: 58px !important; bottom: 42px !important; }
-.v2.look .plaque-wrap { height: 184px !important; margin-bottom: 0 !important; }
-html.v2.look .plaque { height: 184px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
-html.v2.look .plaque .pl-body { height: 156px !important; font-size: 68px; }
+html.v2.look .pqtree .leaf.pq, html.v2.look .pqtree .leaf.pq-l, html.v2.look .pqtree .leaf.pq-r { height: 186px !important; padding: 0 66px 0 20px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+.v2.look .pqtree .leaf .lc { zoom: .42 !important; right: 50px !important; bottom: 40px !important; }
+html.v2.look .pqtree .leaf .lf-date { letter-spacing: -.02em; }
+.v2.look .plaque-wrap { height: 188px !important; margin-bottom: 0 !important; }
+html.v2.look .plaque { height: 188px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+html.v2.look .plaque .pl-body { height: 156px !important; font-size: 66px; padding-top: 6px; }
 html.v2.look .plaque .pl-candle { right: 76px !important; bottom: 50px !important; }
 html.v2.look.pl-keshet .pqtree .leaf.pq, html.v2.look.pl-keshet .pqtree .leaf.pq-l, html.v2.look.pl-keshet .pqtree .leaf.pq-r { background-image: url(../img/plates/keshet.svg) !important; }
 html.v2.look.pl-keshet .plaque { background-image: url(../img/plates/keshet-w.svg) !important; }
@@ -60,6 +61,6 @@ html.v2.look.pl-megila .pqtree .leaf.pq, html.v2.look.pl-megila .pqtree .leaf.pq
 html.v2.look.pl-megila .plaque { background-image: url(../img/plates/megila-w.svg) !important; }
 html.v2.look.pl-gilufim .pqtree .leaf.pq, html.v2.look.pl-gilufim .pqtree .leaf.pq-l, html.v2.look.pl-gilufim .pqtree .leaf.pq-r { background-image: url(../img/plates/gilufim.svg) !important; }
 html.v2.look.pl-gilufim .plaque { background-image: url(../img/plates/gilufim-w.svg) !important; }
-html.v2.look.pl-keshet .pqtree .leaf .lt { padding-top: 10px !important; } html.v2.look.pl-keshet .plaque .pl-body { padding-top: 10px; }
-html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 80px 0 30px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 80px !important; }
+html.v2.look.pl-keshet .pqtree .leaf .lt { padding-top: 10px !important; } html.v2.look.pl-keshet .plaque .pl-body { padding-top: 14px; }
+html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 80px 0 30px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 74px !important; }
 html.v2.look.pl-megila .plaque .pl-candle { right: 112px !important; }
