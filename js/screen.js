@@ -31,8 +31,7 @@
     st.style.setProperty('--ky', ky.toFixed(4));
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
     st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
-    st.style.setProperty('--nf', (1 + Math.min(ex, 360) / 360 * .3).toFixed(4)); // מסך השמות: הכתב והנרות גדלים עם הגובה
-    st.style.setProperty('--cs', (1 + Math.min(ex, 360) / 360 * .42).toFixed(4));
+    st.style.setProperty('--cs', (1 + Math.min(ex, 360) / 360 * .42).toFixed(4)); // הנרות במסך השמות גדלים עם הגובה
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -203,13 +202,14 @@
   }, 110);
   // הקטנת גופן אוטומטית אם רשימה ארוכה לא נכנסת
   function autofit(root) {
+    nameSizes();
     // קודם קוראים את כל הגדלים, אחר כך כותבים, ורק אז מודדים — כך הדפדפן מסדר את המסך פעם אחת ולא עשרות פעמים
     const els = Array.prototype.slice.call(((root && root.querySelectorAll) ? root : document).querySelectorAll('.fit'));
     const sizes = els.map(el => parseFloat(el.dataset.fs || getComputedStyle(el).fontSize));
     els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
     // רשימה: מודדים את השורות עצמן. scrollHeight סופר גם אוויר ריק מתחת לאותיות, ואז הכתב יוצא קטן סתם
     const tall = el => el.classList.contains('list-box') && el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
-    const over = el => (!el.classList.contains('w1') && tall(el) > el.clientHeight + 2) || el.scrollWidth > el.clientWidth + 2;
+    const over = el => tall(el) > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
     els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
       if (sizes[i] <= mn || !over(el)) return;
@@ -521,11 +521,35 @@
   /* מסך השמות, 4 שמות בכל פעם (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף ברכות.
      ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. הגרסה הקודמת, 12 לוחיות: ענף backup-2026-12-31-before-names */
   let nmPage = 0, nmWeek = 0;
+  // גודל אות אחד לכל השמות, ארוכים וקצרים, בכל הקבוצות: לפי השם הארוך ביותר ברשימה. כך גם לשורת "בן/בת", לתאריך ולשלט התחתון
+  let nmAll = null, nmCtx = null;
+  const nmName = e => (e.name || '').trim() + (e.suffix ? ' ' + e.suffix : '');
+  const nmPar = e => e.parent ? `${e.gender === 'f' ? 'בת' : 'בן'} ${e.parent.trim()}${e.suffix ? '' : ' ז"ל'}` : '';
+  function nameSizes() {
+    const box = document.querySelectorAll('.nx'); if (!box.length || !nmAll) return;
+    nmCtx = nmCtx || document.createElement('canvas').getContext('2d');
+    nmCtx.font = '900 100px Heebo, Arial, sans-serif';
+    const widest = L => L.reduce((m, t) => Math.max(m, nmCtx.measureText(t).width / 100), 1);
+    const a = nmAll, nx = box[box.length - 1], W = nx.offsetWidth, cell = nx.querySelector('.cell'), wk = nx.querySelector('.nx-week');
+    const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
+    if (cell) {
+      const w = W * .492 - 196, h = cell.offsetHeight - 34;
+      const n = Math.min(w / widest(a.names), h / 2.6), p = Math.min(w / widest(a.pars), n * .74), d = Math.min(w / widest(a.dates), n * .6);
+      px('--n1', n); px('--n2', p); px('--n3', d);
+    }
+    if (wk) {
+      const w = wk.offsetWidth - 236, h = wk.offsetHeight - 52;
+      const n = Math.min(w / widest(a.wn), h / 2.5), d = Math.min(w / widest(a.wd), n * .6);
+      px('--w1', n); px('--w2', d);
+    }
+  }
   function namesScreen(list, featured, week, dateOf) {
     const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
     const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * 4 + i) % n]);
-    const txt = (e, i) => `<div class="nt nt${i + 1}"><div class="nt-n fit w1" data-min="44">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="nt-p fit w1" data-min="36">${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="nt-d fit w1" data-min="36">${esc(dateOf(e))}</div></div>`;
-    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n fit w1" data-min="44">${esc(C.iluyLine(e))}</div><div class="nw-d fit w1" data-min="34">${esc(dateOf(e))}${e.donor ? ` · נתרם ע"י ${esc(e.donor)}` : ''}</div></div>`;
+    const txt = (e, i) => `<div class="nt nt${i + 1}"><div class="nt-n">${esc(nmName(e))}</div>${e.parent ? `<div class="nt-p">${esc(nmPar(e))}</div>` : ''}<div class="nt-d">${esc(dateOf(e))}</div></div>`;
+    const wkDate = e => dateOf(e) + (e.donor ? ` · נתרם ע"י ${e.donor}` : '');
+    nmAll = { names: list.map(nmName), pars: list.map(nmPar), dates: list.map(dateOf), wn: featured.map(C.iluyLine), wd: featured.map(wkDate) };
+    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n">${esc(C.iluyLine(e))}</div><div class="nw-d">${esc(wkDate(e))}</div></div>`;
     if (nmPage >= total) nmPage = 0;
     if (nmWeek >= featured.length) nmWeek = 0;
     const cur = sel => document.querySelector('.sw:not(.sw-out) ' + sel);
