@@ -150,7 +150,7 @@
     lockHeights(stage);
   }
   var pending = false, skipObs = false;
-  // המעבר עצמו נמצא ב-screen.js (wipe). כאן רק: לא לסדר פעמיים, ולסדר את המסך החדש לפני שמציירים אותו
+  // המעבר עצמו נמצא ב-screen.js (prepare, show). כאן רק: לא לסדר פעמיים, ולסדר את המסך החדש לפני שמציירים אותו
   window.lgQuiet = function () { skipObs = true; };
   window.lgRun = run;
   function soon() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; run(); }); }
@@ -160,7 +160,6 @@
       if (skipObs) { skipObs = false; return; }
       for (var i = 0; i < list.length; i++) {
         var a = list[i].addedNodes;
-        if (a.length === 1 && a[0].className === 'v2-bg') continue; // תמונת הרקע התחלפה — אין מה לסדר מחדש
         // החלפת שם בתוך עלה או בשלט — התיבה בגודל קבוע, אין מה לסדר מחדש. זה חוסך עבודה כבדה לאייפד הישן
         var tg = list[i].target;
         if (tg && tg.closest && tg.closest('.lt, .pl-body, .pl-side')) continue;

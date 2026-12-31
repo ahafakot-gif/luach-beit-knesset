@@ -32,6 +32,7 @@
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
     st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
     st.style.setProperty('--cs', (.84 + Math.min(ex, 360) / 360 * .51).toFixed(4)); // הנרות במסך השמות גדלים עם הגובה
+    const mn = $('main'); st.style.setProperty('--mt', mn.offsetTop + 'px'); st.style.setProperty('--mb', Math.max(0, H - mn.offsetTop - mn.offsetHeight) + 'px'); // כמה המסך רחוק מלמעלה ומלמטה
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -73,23 +74,10 @@
     if (t < z.tzeit.getTime() + 15 * m) return 'evening';
     return 'night';
   }
-  // תמונת הרקע מתחלפת ברכות, ורק אחרי שנטענה. תמונה שלא נטענה — נשאר קיר האבן, אף פעם לא מסך ריק
-  function setBg(name) {
-    const st = $('stage'), src = name ? `img/rega/${name}.jpg` : '';
-    if (st._bg === src) return;
-    st._bg = src;
-    const swap = el => {
-      const olds = Array.prototype.slice.call(st.querySelectorAll('.v2-bg'));
-      if (el) { st.insertBefore(el, olds.length ? olds[olds.length - 1].nextSibling : st.firstChild); void el.offsetWidth; el.classList.add('on'); }
-      else olds.forEach(o => o.classList.remove('on'));
-      setTimeout(() => olds.forEach(o => o.remove()), 1300);
-    };
-    if (!src) { swap(null); return; }
-    const im = new Image();
-    im.onload = () => { if (st._bg !== src) return; const d = document.createElement('div'); d.className = 'v2-bg'; d.style.backgroundImage = `url(${src})`; swap(d); };
-    im.onerror = () => { if (st._bg === src) { swap(null); st._bg = ''; } };
-    im.src = src;
-  }
+  // תמונת הרקע היא חלק מהמסך עצמו וזזה איתו. טוענים ומפענחים אותה מראש, לפני שהמסך מוצג. תמונה שלא נטענה: קיר האבן
+  let B = null; // המסך שנבנה עכשיו (prepare)
+  const setBg = name => { if (B) B.pic = name ? `img/rega/${name}.jpg` : ''; };
+  const startTimer = (fn, ms) => { if (B) B.start.push(() => { subTimer = setInterval(fn, ms); }); };
   const v2Title = (h, sm, ev) => `<div class="v2-title"><b>${esc(h)}${ev ? ` <i>${esc(ev)}</i>` : ''}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`;
   const evNames = info => info.eventNames.filter(n => !/שבת|פרשת/.test(n));
 
@@ -177,7 +165,7 @@
   function v2SideHtml(info, type, i) {
     const s = v2Side(info, type); if (!s) return null;
     setBg(s.pic || regaOf(info));
-    $('stage').className = 'm-' + s.mode; // לכל מסך צבע אחד: גם השורה העליונה והתחתונה
+    if (B) B.mode = 'm-' + s.mode; // לכל מסך צבע אחד
     const p = s.parts[(+i || 0) % s.parts.length];
     if (p.main) {
       const card = c => `<div class="panel" style="flex-grow:${c.rows.length + 1}"><h3>${esc(c.h)}</h3><div class="fit list-box" data-min="40"><ul class="rows">${c.rows.join('')}</ul></div></div>`;
@@ -191,6 +179,7 @@
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
   // הבהוב טבעי של הלהבה
   setInterval(() => {
+    if (moving) return;
     document.querySelectorAll('.candle:not(.nc)').forEach(c => {
       const f = c.querySelector('.flame'), g = c.querySelector('.glow');
       if (!f) return;
@@ -392,65 +381,100 @@
     return todays.length ? todays : all.filter(p => !p.date);
   }
 
-  /* ---------- סיבוב ---------- */
-  function next() {
-    clearInterval(subTimer); subTimer = null; document.body.classList.remove('only-clock');
+  /* ---------- סיבוב: כל מסך נבנה מראש, ומתחלף רק כשהוא מוכן לגמרי (31.12.2026) ----------
+     המסך הבא נבנה כמה שניות לפני הזמן, מתחת למסך שרואים: הכתב מותאם והתמונה כבר מפוענחת. ברגע ההחלפה לא נשארת עבודה.
+     מכשיר חדש: המסך כולו, עם הרקע שלו, זז כגוש אחד מצד לצד. בלי שקיפות, בלי מסכות, רק transform.
+     מכשיר ישן, או מכשיר שלא עומד בקצב: החלפה נקייה ברגע אחד, כמו בלוח ניסן. */
+  const LEAD = 3000, MOVE_MS = 750;
+  let live = null, nxt = null, moving = false;
+  const keep = v => { try { if (v === undefined) return localStorage.getItem('luach_cut'); localStorage.setItem('luach_cut', v); } catch (e) { } return null; };
+  let cut = params.get('move') ? params.get('move') === 'cut' : !!window.LUACH_LEGACY || keep() === '1';
+  const inLive = sel => live && live.el.querySelector(sel);
+
+  function prepare() {
     if (!queue.length || qi >= queue.length - 1) { queue = buildQueue(); qi = -1; }
     qi++;
     const sc = FORCE ? { type: FORCE, seconds: SIDE.includes(FORCE) && !params.get('part') ? 9 : 3600, part: params.get('part') ? params.get('part') - 1 : forceN++ } : queue[qi];
-    slotStart = Date.now();
-    slotEnd = slotStart + Math.max(3, +sc.seconds || 15) * 1000;
-    try { render(sc); errors = 0; }
-    catch (e) { console.error(e); errors++; $('main').innerHTML = ''; slotEnd = Date.now() + 1000; }
+    const info = C.dayInfo(data);
+    const P = { sc, secs: Math.max(3, +sc.seconds || 15), start: [], pic: '', clock: false, ok: false, mode: 'm-' + dayMode(info) };
+    B = P;
+    let html;
+    try { html = build(sc, info); } catch (e) { console.error(e); errors++; html = ''; }
+    B = null;
+    if (!html) return; // מסך שלא נבנה מדלגים עליו, ומה שרואים נשאר
+    const d = P.el = document.createElement('div');
+    d.className = 'sw sw-wait ' + P.mode;
+    d.innerHTML = '<div class="sw-bg"></div><div class="screen">' + html + '</div>';
+    if (live) live.el.classList.add('lg-out');
+    if (window.lgQuiet) window.lgQuiet();
+    $('main').appendChild(d);
+    if (window.lgRun) window.lgRun();
+    autofit(d);
+    nxt = P;
+    const done = () => requestAnimationFrame(() => setTimeout(() => { P.ok = true; }, live ? 400 : 0));
+    if (!P.pic) { done(); return; }
+    const im = new Image(); let once = false;
+    const go = good => { if (once) return; once = true; if (good) { const g = d.firstChild; if (window.lgQuiet) window.lgQuiet(); g.classList.add('pic'); g.appendChild(im); } done(); };
+    im.alt = ''; im.onload = () => { if (im.decode) im.decode().then(() => go(true), () => go(true)); else go(true); };
+    im.onerror = () => go(false);
+    setTimeout(() => go(false), 8000);
+    im.src = P.pic;
   }
 
-  function render(sc) {
-    const info = C.dayInfo(data);
-    renderHeader(info);
-    const main = $('main');
-    let html = '';
-    $('stage').className = 'm-' + dayMode(info);
+  function show() {
+    const P = nxt, old = live;
+    clearInterval(subTimer); subTimer = null;
+    nxt = null; live = P; errors = 0;
+    slotStart = Date.now(); slotEnd = slotStart + P.secs * 1000;
+    document.body.classList.toggle('only-clock', P.clock);
+    $('stage').className = P.mode;
+    const begin = () => { P.start.forEach(f => f()); try { renderHeader(C.dayInfo(data)); } catch (e) { console.error(e); } };
+    if (!old) { P.el.classList.remove('sw-wait'); begin(); return; }
+    if (cut) { P.el.classList.remove('sw-wait'); old.el.remove(); begin(); return; }
+    // הזזה: שני המסכים צמודים, קצה לקצה, ויוצאים לדרך באותו פריים
+    moving = true; document.documentElement.classList.add('mv');
+    P.el.classList.add('sw-from'); P.el.classList.remove('sw-wait'); void P.el.offsetWidth;
+    let last = 0, slow = 0;
+    const watch = t => { if (!moving) return; if (last && t - last > 50) slow++; last = t; requestAnimationFrame(watch); };
+    requestAnimationFrame(() => requestAnimationFrame(t => {
+      P.el.classList.add('sw-go'); old.el.classList.add('sw-go', 'sw-away'); P.el.classList.remove('sw-from');
+      watch(t);
+      setTimeout(() => {
+        moving = false; document.documentElement.classList.remove('mv');
+        P.el.classList.remove('sw-go'); old.el.remove(); begin();
+        if (slow >= 3 && !params.get('move')) { cut = true; keep('1'); } // המכשיר לא עמד בקצב: מעכשיו החלפה נקייה
+      }, MOVE_MS + 60);
+    }));
+  }
+
+  function build(sc, info) {
     if (!SIDE.includes(sc.type)) setBg(['prayers', 'zmanim'].includes(sc.type) ? regaOf(info) : '');
     switch (sc.type) {
-      case 'prayers': html = v2Weekday(info); break;
-      case 'shabbat': case 'holiday': html = v2SideHtml(info, sc.type, sc.part) || screenClock(info); break;
-      case 'iluy': html = screenIluy(info, sc); break;
-      case 'zmanim': html = screenZmanim(info); break;
-      case 'messages': html = screenMessages(info, sc); break;
-      case 'parnasim': html = screenParnasim(); break;
-      case 'chanukah': html = screenChanukah(info); break;
-      case 'yahrzeit': html = screenYahrzeit(info, sc); break;
-      default: html = screenClock(info);
+      case 'prayers': return v2Weekday(info);
+      case 'shabbat': case 'holiday': return v2SideHtml(info, sc.type, sc.part) || screenClock(info);
+      case 'iluy': return screenIluy(info, sc);
+      case 'zmanim': return screenZmanim(info);
+      case 'messages': return screenMessages(info, sc);
+      case 'parnasim': return screenParnasim();
+      case 'chanukah': return screenChanukah(info);
+      case 'yahrzeit': return screenYahrzeit(info, sc);
+      default: return screenClock(info);
     }
-    wipe(main, '<div class="screen">' + html + '</div>', $('stage').className);
   }
 
-  /* ---------- מעבר רך בין מסכים ובין שמות (31.12.2026) ----------
-     המסך החדש נכנס מתחת לשוליים רכים שעוברים מימין לשמאל, והישן יוצא מולם באותו קצב. בכל נקודה רואים או את הישן או את החדש:
-     אין רגע ריק, אין לוחית בלי אותיות, ושני טקסטים לא נקראים זה דרך זה. מה שזהה בשני המסכים נראה כאילו לא זז.
-     רק transform ומסכה קבועה — הכרטיס הגרפי עושה את העבודה, גם באייפד הישן. */
-  const WIPE_MS = 1100;
-  const layer = h => `<div class="sw"><div class="sw-i"><div class="sw-b">${h}</div></div></div>`;
-  function wipe(host, html, cls, light) {
-    const lay = Array.prototype.slice.call(host.children).filter(n => n.classList.contains('sw'));
-    lay.filter(n => n.classList.contains('sw-out')).forEach(n => n.remove());
-    const prev = lay.filter(n => !n.classList.contains('sw-out')).pop();
-    const d = document.createElement('div');
-    d.className = 'sw ' + (cls || '');
-    d.innerHTML = '<div class="sw-i"><div class="sw-b">' + html + '</div></div>';
-    if (prev) {
-      prev.classList.remove('sw-in');
-      Array.prototype.forEach.call(prev.querySelectorAll('[id]'), n => n.removeAttribute('id'));
-      prev.classList.add('lg-out');
-    }
-    if (window.lgQuiet) window.lgQuiet();
-    host.appendChild(d);
-    if (window.lgRun && !light) window.lgRun();
-    autofit(d);
-    if (!prev) return d;
-    prev.classList.add('sw-out'); d.classList.add('sw-in');
-    setTimeout(() => { prev.remove(); d.classList.remove('sw-in'); }, WIPE_MS + 150);
-    return d;
+  /* החלפת כיתוב בתוך מסך שעומד: הכיתוב החדש מוכן ומותאם כשהוא מוסתר, ואז הכול מתחלף ברגע אחד. אין רגע ריק ואין שני טקסטים יחד */
+  const layer = h => `<div class="tx">${h}</div>`;
+  function swapText(list) {
+    list = list.filter(x => x[0]);
+    if (!list.length || nxt || moving) return; // רגע לפני שהמסך מתחלף לא נוגעים
+    const made = list.map(([host, html, full]) => {
+      const d = document.createElement('div'); d.className = 'tx tx-new'; d.innerHTML = html;
+      if (window.lgQuiet) window.lgQuiet();
+      host.appendChild(d);
+      if (full) { if (window.lgRun) window.lgRun(); autofit(d); }
+      return d;
+    });
+    setTimeout(() => made.forEach(d => { const h = d.parentNode; if (!h) return; d.classList.remove('tx-new'); Array.prototype.slice.call(h.children).forEach(n => { if (n !== d && n.classList.contains('tx')) n.remove(); }); }), 80);
   }
 
   function rowsList(items) {
@@ -518,8 +542,8 @@
     return namesScreen(leavesList, featured, week, dateOf);
   }
 
-  /* מסך השמות, 4 שמות בכל פעם (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף ברכות.
-     ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. הגרסה הקודמת, 12 לוחיות: ענף backup-2026-12-31-before-names */
+  /* מסך השמות, 14 שמות בכל פעם, 7 מכל צד (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף, הכול ברגע אחד.
+     ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. גרסאות קודמות: ענף backup-2026-12-31-before-names (12), backup-2026-12-31-names4 (4) */
   let nmPage = +params.get('p') || 0, nmWeek = 0; // ?p=3 לבדיקה: להתחיל מקבוצה מסוימת
   // גודל אות אחד לכל השמות, ארוכים וקצרים, בכל הקבוצות: לפי השם הארוך ביותר ברשימה. כך גם לשורת "בן/בת", לתאריך ולשלט התחתון
   let nmAll = null, nmCtx = null;
@@ -533,9 +557,9 @@
     const a = nmAll, nx = box[box.length - 1], W = nx.offsetWidth, cell = nx.querySelector('.cell'), wk = nx.querySelector('.nx-week');
     const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
     if (cell) {
-      const w = W * .492 - 208, h = cell.offsetHeight - 44;
-      const n = Math.min(w / widest(a.names), h / 2.6), air = Math.max(1, Math.min(1.12, h / (n * 2.75)));
-      const p = Math.min(w / widest(a.pars), n * .74 * air), d = Math.min(w / widest(a.dates), n * .6 * air);
+      const cw = cell.offsetWidth, h = cell.offsetHeight - 26;
+      const n = Math.min((cw - 30) / widest(a.names), h / 2.75);
+      const p = Math.min((cw - 112) / widest(a.pars), n * .8), d = Math.min((cw - 112) / widest(a.dates), n * .76);
       px('--n1', n); px('--n2', p); px('--n3', d);
     }
     if (wk) {
@@ -544,29 +568,28 @@
       px('--w1', n); px('--w2', d);
     }
   }
+  const NM = 14;
   function namesScreen(list, featured, week, dateOf) {
-    const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
-    const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * 4 + i) % n]);
-    const txt = (e, i) => `<div class="nt nt${i + 1}"><div class="nt-n">${esc(nmName(e))}</div>${e.parent ? `<div class="nt-p">${esc(nmPar(e))}</div>` : ''}<div class="nt-d">${esc(dateOf(e))}</div></div>`;
+    const n = list.length, per = Math.min(NM, n), total = Math.max(1, Math.ceil(n / NM));
+    const day = e => dateOf(e).replace(/^נלב"ע /, '');
+    const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * NM + i) % n]);
+    const txt = (e, i) => `<div class="nt c${i + 1}"><div class="nt-n">${esc(nmName(e))}</div>${e.parent ? `<div class="nt-p">${esc(nmPar(e))}</div>` : ''}<div class="nt-d">${esc(day(e))}</div></div>`;
     const wkDate = e => dateOf(e) + (e.donor ? ` · נתרם ע"י ${e.donor}` : '');
-    nmAll = { names: list.map(nmName), pars: list.map(nmPar), dates: list.map(dateOf), wn: featured.map(C.iluyLine), wd: featured.map(wkDate) };
+    nmAll = { names: list.map(nmName), pars: list.map(nmPar), dates: list.map(day), wn: featured.map(C.iluyLine), wd: featured.map(wkDate) };
     const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n">${esc(C.iluyLine(e))}</div><div class="nw-d">${esc(wkDate(e))}</div></div>`;
     if (nmPage >= total) nmPage = 0;
     if (nmWeek >= featured.length) nmWeek = 0;
-    const cur = sel => document.querySelector('.sw:not(.sw-out) ' + sel);
-    subTimer = setInterval(() => {
-      if (total > 1) { nmPage = (nmPage + 1) % total; const b = cur('.nx-names'); if (b) wipe(b, pageAt(nmPage).map(txt).join(''), '', true); }
-      // השלט התחתון מתחלף באמצע בין שתי החלפות של השמות, לא באותו רגע
-      if (featured.length > 1 && nmPage % 2 === 0) setTimeout(() => {
-        nmWeek = (nmWeek + 1) % featured.length; const e = featured[nmWeek], b = cur('.nx-wk'), t = cur('.nx-tab');
-        if (b) wipe(b, wk(e), '', true); if (t) t.style.opacity = week.includes(e) ? 1 : 0;
-      }, 2500);
-    }, 5000);
+    const names = () => layer(pageAt(nmPage).map(txt).join('')), tab = e => `<div class="nx-tab"${week.includes(e) ? '' : ' style="visibility:hidden"'}>אזכרת השבוע</div>`;
+    startTimer(() => {
+      const ch = [];
+      if (total > 1) { nmPage = (nmPage + 1) % total; ch.push([inLive('.nx-names'), pageAt(nmPage).map(txt).join('')]); }
+      if (featured.length > 1) { nmWeek = (nmWeek + 1) % featured.length; const e = featured[nmWeek]; ch.push([inLive('.nx-wk'), tab(e) + wk(e)]); }
+      swapText(ch);
+    }, 6000);
     const f = featured[nmWeek];
-    const cells = Array.from({ length: per }, (_, i) => `<div class="cell c${i + 1}"><div class="fr"></div>${CANDLE('nc k' + (i + 1))}</div>`).join('');
-    return `<div class="nx"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div>
-      <div class="nx-area">${cells}<div class="nx-names">${n ? layer(pageAt(nmPage).map(txt).join('')) : ''}</div></div>
-      ${f ? `<div class="nx-week"><div class="fr"></div>${CANDLE('nc k5')}<div class="nx-tab" style="opacity:${week.includes(f) ? 1 : 0}">אזכרת השבוע</div><div class="nx-wk">${layer(wk(f))}</div></div>` : ''}</div>`;
+    const cells = Array.from({ length: per }, (_, i) => `<div class="cell c${i + 1}"><div class="fr"></div>${CANDLE('nc k' + (i % 5 + 1))}</div>`).join('');
+    return `<div class="nx"><div class="nx-area"><div class="nx-top"><i></i><b>תהא נשמתם<br>צרורה בצרור החיים</b><i></i></div>${cells}<div class="nx-names">${n ? names() : ''}</div></div>
+      ${f ? `<div class="nx-week"><div class="fr"></div>${CANDLE('nc k5')}<div class="nx-wk">${layer(tab(f) + wk(f))}</div></div>` : ''}</div>`;
   }
 
   function screenZmanim(info) {
@@ -610,9 +633,9 @@
         <div class="msg-body fit">${m.title ? `<h2>${esc(m.title)}</h2>` : ''}${isMemorial(m) ? memLines(m.text) : (m.text ? `<p>${esc(m.text)}</p>` : '')}</div></div>`;
     if (msgs.length > 1) {
       const each = Math.max(5, (+sc.seconds || 15)) * 1000;
-      slotEnd = slotStart + each * msgs.length; // כל הודעה מקבלת את הזמן המלא
+      if (B) B.secs = each * msgs.length / 1000; // כל הודעה מקבלת את הזמן המלא
       let i = 0;
-      subTimer = setInterval(() => { i = (i + 1) % msgs.length; const w = document.querySelector('.sw:not(.sw-out) .msg-host'); if (w) wipe(w, `<div class="msg">${card(msgs[i])}</div>`); }, each);
+      startTimer(() => { i = (i + 1) % msgs.length; swapText([[inLive('.msg-host'), `<div class="msg">${card(msgs[i])}</div>`, true]]); }, each);
     }
     const ttl = msgs.length === 1 && isMemorial(msgs[0]) ? 'לעילוי נשמת' : 'הודעות בית הכנסת';
     return `<div class="title">${ttl}</div><div class="msg-host sw-host">${layer(`<div class="msg">${card(msgs[0])}</div>`)}</div>`;
@@ -731,9 +754,7 @@
     const each = Math.max(2, +data.settings.yahrzeitSeconds || 4) * 1000;
     if (week.length > 1) {
       let i = 0;
-      subTimer = setInterval(() => {
-        i = (i + 1) % week.length; const w = document.querySelector('.sw:not(.sw-out) .yz-host'); if (!w) return;
-wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
+      startTimer(() => { i = (i + 1) % week.length; swapText([[inLive('.yz-host'), `<div class="yz-wrap">${card(week[i])}</div>`, true]]);
       }, each);
     }
     const dots = week.length > 1 ? `<div class="yz-count">${week.length} אזכרות השבוע</div>` : '';
@@ -776,9 +797,9 @@ wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
       const r = (id, deg) => { const e = document.getElementById(id); if (e) e.setAttribute('transform', `rotate(${deg.toFixed(2)})`); };
       r('acH', hr * 30); r('acM', min * 6); r('acS', sec * 6);
     };
-    subTimer = setInterval(set, 100);
+    startTimer(set, 100);
     setTimeout(set, 0);
-    document.body.classList.add('only-clock'); // בלי הפס התחתון
+    if (B) B.clock = true; // בלי הפס התחתון
     return `<div class="aclock-wrap">${svg}</div>`;
   }
 
@@ -809,7 +830,9 @@ wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
       tickClock(); tickCountdown();
       const w = Math.min(1, (Date.now() - slotStart) / Math.max(1, slotEnd - slotStart));
       $('progress').firstElementChild.style.width = (w * 100) + '%';
-      if (Date.now() >= slotEnd) next();
+      if (moving) return;
+      if (!nxt && Date.now() >= slotEnd - (live ? LEAD : 0)) prepare();
+      if (nxt && nxt.ok && Date.now() >= slotEnd) show();
     } catch (e) { console.error(e); errors++; }
     if (errors > 20 && !PREVIEW) location.reload();
   }
@@ -836,9 +859,22 @@ wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
   addEventListener('storage', e => { if (e.key === C.STORAGE_KEY) refreshData(); });
   setInterval(refreshData, PREVIEW ? 2000 : 60000);
 
+  // גרסה חדשה של המסך עצמו: בודקים כל 5 דקות, ואם הקבצים השתנו מרעננים לבד. קודם מביאים את כל הקבצים החדשים, כדי שלא יתערבבו עם ישנים
+  if (!PREVIEW && !FORCE && location.protocol === 'https:') {
+    const dir = window.LUACH_LEGACY ? 'js/legacy/' : 'js/', files = ['screen.js', 'screen.css', 'core.js'].concat(window.LUACH_LEGACY ? ['gap.js', 'polyfills.js'] : []).map(f => dir + f);
+    const get = (u, cb) => { const x = new XMLHttpRequest(); x.open('GET', u); x.setRequestHeader('Cache-Control', 'no-cache'); x.onload = () => { if (x.status === 200 && x.responseText.length > 500) cb(x.responseText); }; x.send(); };
+    let was = null;
+    const look = () => get(files[0], a => get(files[1], b => {
+      const v = a + b; if (was === null) { was = v; return; } if (v === was) return;
+      let left = files.length - 2 + 1; const one = () => { if (!--left) location.reload(); };
+      files.slice(2).concat([location.pathname]).forEach(u => get(u, one));
+    }));
+    setTimeout(look, 20000); setInterval(look, 300000);
+  }
+
   // לחיצה כפולה על המסך — מעבר למערכת הניהול
   if (!PREVIEW) addEventListener('dblclick', () => { location.href = 'admin.html'; });
   // מתחילים רק כשגם הנתונים וגם האותיות מוכנים, ואז הכול מופיע יחד
   const fontsIn = Promise.race([new Promise(r => setTimeout(r, 4000)), (() => { try { return Promise.all(['900 40px Heebo', '700 40px Heebo'].map(f => document.fonts.load(f, 'אבג'))); } catch (e) { return null; } })()]);
-  Promise.all([C.loadData(), fontsIn]).catch(() => [data]).then(a => { if (a[0]) data = a[0]; ready = true; next(); loop(); document.documentElement.classList.add('on'); });
+  Promise.all([C.loadData(), fontsIn]).catch(() => [data]).then(a => { if (a[0]) data = a[0]; ready = true; renderHeader(C.dayInfo(data)); fit(); loop(); const on = setInterval(() => { loop(); if (live) { clearInterval(on); document.documentElement.classList.add('on'); } }, 60); });
 })();
