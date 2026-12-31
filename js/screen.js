@@ -149,10 +149,10 @@
       for (let i = 1; i < 4; i++) { const n = noonInfo(d, i); if (n.status.holy) last = C.dateOnly(n.t); else break; }
       const z = C.zmanimFor(data, last), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
       // שורת "צאת החג" רק ביום שבו החג באמת יוצא, ולפי סדר השעות
-      const its = C.itemsForDate(data, 'prayers', d), cut = end.getTime() - 60000;
+      const its = C.itemsForDate(data, 'prayers', d), cut = end.getTime() - 60000, li = rowsList(its);
       const rows = +last === +C.dateOnly(d)
-        ? srtH(its.map(p => ({ at: p.at, h: rowsList([p])[0] })).concat([{ at: new Date(cut), h: v2Row('צאת החג', '', end) }]))
-        : rowsList(its);
+        ? srtH(its.map((p, i) => ({ at: p.at, h: li[i] })).concat([{ at: new Date(cut), h: v2Row('צאת החג', '', end) }]))
+        : li;
       return { mode: m, pic: MODE_PIC[m], title: info.keys.includes('pesach7') ? 'שביעי של פסח' : nm[0], sub: info.status.isShabbat ? 'שבת קודש · ' + nm[1] : nm[1], parts: chunk(m === 'kippur' ? 'תפילות היום' : 'תפילות החג', rows, 7) };
     }
     // שבת: שלושה חלקים, לכל אחד כותרת אחת — ערב שבת, יום השבת, מוצאי שבת. בשבת עצמה בלי ערב שבת
