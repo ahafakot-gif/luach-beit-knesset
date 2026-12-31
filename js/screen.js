@@ -81,7 +81,7 @@
       const olds = Array.prototype.slice.call(st.querySelectorAll('.v2-bg'));
       if (el) { st.insertBefore(el, olds.length ? olds[olds.length - 1].nextSibling : st.firstChild); void el.offsetWidth; el.classList.add('on'); }
       else olds.forEach(o => o.classList.remove('on'));
-      setTimeout(() => olds.forEach(o => o.remove()), 1100);
+      setTimeout(() => olds.forEach(o => o.remove()), 1300);
     };
     if (!src) { swap(null); return; }
     const im = new Image();
@@ -420,16 +420,35 @@
       case 'yahrzeit': html = screenYahrzeit(info, sc); break;
       default: html = screenClock(info);
     }
-    // מעבר רך: המסך הקודם נעלם לאט בזמן שהחדש מופיע
-    main.querySelectorAll('.screen.leaving').forEach(n => n.remove());
-    const prev = main.querySelector('.screen');
+    wipe(main, '<div class="screen">' + html + '</div>', $('stage').className);
+  }
+
+  /* ---------- מעבר רך בין מסכים ובין שמות (31.12.2026) ----------
+     המסך החדש נכנס מתחת לשוליים רכים שעוברים מימין לשמאל, והישן יוצא מולם באותו קצב. בכל נקודה רואים או את הישן או את החדש:
+     אין רגע ריק, אין לוחית בלי אותיות, ושני טקסטים לא נקראים זה דרך זה. מה שזהה בשני המסכים נראה כאילו לא זז.
+     רק transform ומסכה קבועה — הכרטיס הגרפי עושה את העבודה, גם באייפד הישן. */
+  const WIPE_MS = 1100;
+  const layer = h => `<div class="sw"><div class="sw-i"><div class="sw-b">${h}</div></div></div>`;
+  function wipe(host, html, cls, light) {
+    const lay = Array.prototype.slice.call(host.children).filter(n => n.classList.contains('sw'));
+    lay.filter(n => n.classList.contains('sw-out')).forEach(n => n.remove());
+    const prev = lay.filter(n => !n.classList.contains('sw-out')).pop();
+    const d = document.createElement('div');
+    d.className = 'sw ' + (cls || '');
+    d.innerHTML = '<div class="sw-i"><div class="sw-b">' + html + '</div></div>';
     if (prev) {
-      prev.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-      prev.classList.add('leaving');
-      setTimeout(() => prev.remove(), 1000);
+      prev.classList.remove('sw-in');
+      Array.prototype.forEach.call(prev.querySelectorAll('[id]'), n => n.removeAttribute('id'));
+      prev.classList.add('lg-out');
     }
-    main.insertAdjacentHTML('beforeend', '<div class="screen entering">' + html + '</div>');
-    requestAnimationFrame(autofit);
+    if (window.lgQuiet) window.lgQuiet();
+    host.appendChild(d);
+    if (window.lgRun && !light) window.lgRun();
+    autofit(d);
+    if (!prev) return d;
+    prev.classList.add('sw-out'); d.classList.add('sw-in');
+    setTimeout(() => { prev.remove(); d.classList.remove('sw-in'); }, WIPE_MS + 150);
+    return d;
   }
 
   function rowsList(items) {
@@ -500,35 +519,16 @@
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
       `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
-    // רק השמות מתחלפים — הנרות נשארים דולקים
-    // כל העלים מתחלפים יחד ברגע אחד: מחליפים את כל הטקסטים, מתאימים גופן פעם אחת, ואז מציגים
-    const swapNames = list => {
-      const lfs = Array.prototype.slice.call(document.querySelectorAll('.leaves .leaf'));
-      if (!lfs.length) return;
-      lfs.forEach(lf => { const t = lf.querySelector('.lt'); t.classList.remove('fadein'); t.classList.add('fadeout'); });
-      setTimeout(() => {
-        const box = document.querySelector('.leaves'); if (!box || !box.contains(lfs[0])) return;
-        lfs.forEach((lf, i) => { lf.querySelector('.lt').innerHTML = leafText(list[i]); lf.style.visibility = list[i] ? '' : 'hidden'; });
-        autofit(box);
-        const tx = lfs.map(lf => lf.querySelector('.lt'));
-        tx.forEach(t => t.classList.remove('fadeout')); void box.offsetWidth; tx.forEach(t => t.classList.add('fadein'));
-      }, 300);
-    };
+    // השמות מתחלפים יחד עם הלוחיות שלהם. הלוחיות והנרות באותו מקום בדיוק, ולכן נראה שרק הכיתוב מתחלף
+    const swapNames = list => { const box = document.querySelector('.sw:not(.sw-out) .leaves'); if (box) wipe(box, leavesHtml(list), '', true); };
     // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
     // השלט התחתון: לעילוי נשמת, השם, התאריך והתורם. "אזכרת השבוע" בלוחית קטנה משלה מעליו (31.12.2026)
     const plaque = e => e ? `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}${e.donor ? `<span> · נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
       : `<div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
-    const swapPlaque = e => {
-      const wrap = document.querySelector('.plaque-wrap'), w = wrap && wrap.querySelector('.pl-body'); if (!w) return;
-      w.classList.remove('fadein'); w.classList.add('fadeout');
-      setTimeout(() => {
-        w.innerHTML = plaque(e); autofit(wrap);
-        const tab = wrap.querySelector('.pl-tab'); if (tab) tab.style.visibility = week.includes(e) ? '' : 'hidden';
-        w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein');
-      }, 300);
-    };
+    const plaqueHtml = e => `<div class="pl-row">${week.includes(e) ? '<div class="pl-tab">אזכרת השבוע</div>' : ''}<div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(e)}</div></div></div>`;
+    const swapPlaque = e => { const w = document.querySelector('.sw:not(.sw-out) .plaque-wrap'); if (w) wipe(w, plaqueHtml(e), '', true); };
     let pi = 0, fi = 0;
     subTimer = setInterval(() => {
       if (featured.length > 1) { fi = (fi + 1) % featured.length; swapPlaque(featured[fi]); }
@@ -536,8 +536,8 @@
       if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
     }, swap);
     return `<div class="iluy-tree">
-        <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
-        <div class="plaque-wrap"><div class="pl-tab" style="${week.includes(featured[0]) ? '' : 'visibility:hidden'}">אזכרת השבוע</div><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
+        <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${layer(leavesHtml(pages[0] || []))}</div></div>
+        <div class="plaque-wrap">${layer(plaqueHtml(featured[0]))}</div>
       </div>`;
   }
 
@@ -584,10 +584,10 @@
       const each = Math.max(5, (+sc.seconds || 15)) * 1000;
       slotEnd = slotStart + each * msgs.length; // כל הודעה מקבלת את הזמן המלא
       let i = 0;
-      subTimer = setInterval(() => { i = (i + 1) % msgs.length; const w = document.querySelector('.msg'); if (w) { w.innerHTML = card(msgs[i]); autofit(); } }, each);
+      subTimer = setInterval(() => { i = (i + 1) % msgs.length; const w = document.querySelector('.sw:not(.sw-out) .msg-host'); if (w) wipe(w, `<div class="msg">${card(msgs[i])}</div>`); }, each);
     }
     const ttl = msgs.length === 1 && isMemorial(msgs[0]) ? 'לעילוי נשמת' : 'הודעות בית הכנסת';
-    return `<div class="title">${ttl}</div><div class="msg">${card(msgs[0])}</div>`;
+    return `<div class="title">${ttl}</div><div class="msg-host sw-host">${layer(`<div class="msg">${card(msgs[0])}</div>`)}</div>`;
   }
 
   function screenParnasim() {
@@ -704,13 +704,13 @@
     if (week.length > 1) {
       let i = 0;
       subTimer = setInterval(() => {
-        i = (i + 1) % week.length; const w = document.querySelector('.yz-wrap'); if (!w) return;
-        const oc = w.querySelector('.yz-card'); if (oc) oc.classList.add('fadeout'); setTimeout(() => { w.innerHTML = card(week[i]); autofit(w); const c = w.querySelector('.yz-card'); if (c) c.classList.add('fadein'); }, 450);
+        i = (i + 1) % week.length; const w = document.querySelector('.sw:not(.sw-out) .yz-host'); if (!w) return;
+wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
       }, each);
     }
     const dots = week.length > 1 ? `<div class="yz-count">${week.length} אזכרות השבוע</div>` : '';
     return `<div class="title">אזכרות השבוע<small>תהא נשמתם צרורה בצרור החיים</small></div>
-      <div class="yz-wrap">${card(week[0])}</div>`;
+      <div class="yz-host sw-host">${layer(`<div class="yz-wrap">${card(week[0])}</div>`)}</div>`;
   }
 
   // שעון אנלוגי עגול — על כל המסך, בלי שום דבר אחר
@@ -772,9 +772,10 @@
   }
 
   /* ---------- לולאה ראשית + שמירה מפני תקיעה ---------- */
-  let lastBeat = Date.now();
+  let lastBeat = Date.now(), ready = false;
   function loop() {
     lastBeat = Date.now();
+    if (!ready) return; // עד שהנתונים והאותיות נטענו לא מציגים כלום
     try {
       tickClock(); tickCountdown();
       const w = Math.min(1, (Date.now() - slotStart) / Math.max(1, slotEnd - slotStart));
@@ -808,5 +809,7 @@
 
   // לחיצה כפולה על המסך — מעבר למערכת הניהול
   if (!PREVIEW) addEventListener('dblclick', () => { location.href = 'admin.html'; });
-  C.loadData().then(d => { data = d; next(); loop(); });
+  // מתחילים רק כשגם הנתונים וגם האותיות מוכנים, ואז הכול מופיע יחד
+  const fontsIn = Promise.race([new Promise(r => setTimeout(r, 4000)), (() => { try { return Promise.all(['900 40px Heebo', '700 40px Heebo'].map(f => document.fonts.load(f, 'אבג'))); } catch (e) { return null; } })()]);
+  Promise.all([C.loadData(), fontsIn]).catch(() => [data]).then(a => { if (a[0]) data = a[0]; ready = true; next(); loop(); $('stage').classList.add('on'); });
 })();

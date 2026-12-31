@@ -150,26 +150,9 @@
     lockHeights(stage);
   }
   var pending = false, skipObs = false;
-  // מעבר בין מסכים: הישן נעלם (0.45 שנ'), החדש נבנה מיד אבל שקוף — רווחים, גבהים וגודל גופן מסודרים
-  // לפני שהוא מצויר — ואז הוא מופיע. כך לא רואים טקסט שקופץ ומסתדר.
-  window.lgSwap = function (main, html, fit) {
-    var olds = main.querySelectorAll('.screen'), had = false;
-    for (var i = 0; i < olds.length; i++) {
-      var o = olds[i];
-      if (o.classList.contains('lg-out')) { o.parentNode.removeChild(o); continue; }
-      had = true;
-      var ids = o.querySelectorAll('[id]'); for (var j = 0; j < ids.length; j++) ids[j].removeAttribute('id');
-      o.classList.remove('lg-in'); o.classList.remove('lg-late'); o.classList.remove('entering'); o.classList.add('lg-out');
-      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1000); })(o);
-    }
-    var d = document.createElement('div');
-    d.className = 'screen lg-in' + (had ? ' lg-late' : '');
-    d.innerHTML = html;
-    skipObs = true;
-    main.appendChild(d);
-    run();
-    fit(d);
-  };
+  // המעבר עצמו נמצא ב-screen.js (wipe). כאן רק: לא לסדר פעמיים, ולסדר את המסך החדש לפני שמציירים אותו
+  window.lgQuiet = function () { skipObs = true; };
+  window.lgRun = run;
   function soon() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; run(); }); }
   function start() {
     var stage = document.getElementById('stage'); if (!stage) return;
