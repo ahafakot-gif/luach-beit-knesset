@@ -514,7 +514,7 @@
     const motzash = sh.satItems.filter(after).map(p => ({ at: p.at, h: rowIn(p.name, p.desc, p.at) }))
       .concat([{ at: sh.rt, h: row('רבנו תם', sh.rt) }]).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
     const parTitle = esc(sh.parasha || 'שבת קודש') + (sh.special.length ? ` <small>${esc(sh.special.join(' · '))}</small>` : '');
-    const box = (h, rows) => `<div class="panel"><h3 class="fit" data-min="30">${h}</h3><div class="fit list-box" data-min="34"><ul class="rows">${rows.join('')}</ul></div></div>`;
+    const box = (h, rows) => `<div class="panel"><h3 class="fit${/<small/.test(h) ? ' two' : ''}" data-min="30">${h}</h3><div class="fit list-box" data-min="34"><ul class="rows">${rows.join('')}</ul></div></div>`;
     // בשבת עצמה — בלי ערב שבת: מימין הבוקר, משמאל אחר הצהריים ומוצאי שבת (הכל לפי הסדר)
     if (info.status.holy) {
       // חצי מימין וחצי משמאל — הכל לפי סדר השעות

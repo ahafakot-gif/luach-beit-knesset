@@ -825,6 +825,8 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .panel { padding: 18px 34px; }
 .look .panel h3 { color: var(--t-hd); font-family: Heebo, Arial, sans-serif; font-size: 66px; line-height: 1.1; margin-bottom: 2px; }
 .look .h3note, .look .panel h3 small { color: var(--t-nt); font-size: .82em; font-weight: 900; }
+.look .pray-even .panel h3 { white-space: nowrap; }
+.look .h3note { font-size: .64em; }
 .look .rows li { border-bottom-color: rgba(90,62,10,.6); }
 .look .rows li .nm, .look .rows li .tm, .look .rows li .tms { flex: none; }
 .look .rows li.subh span { color: var(--t-hd); font-family: Heebo, Arial, sans-serif; }
@@ -843,7 +845,10 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
 .look .rows li.les .l2 { font-size: .56em; font-weight: 900; line-height: 1.16; color: var(--t-nt); white-space: nowrap; }
 
 /* שבת */
-.look .shab-day .panel h3 { font-size: 62px; height: 76px; }
+.look .shab-day .panel h3 { font-size: 64px; height: 80px; }
+/* כותרת עם הערה (שבת מברכים וכד') — ההערה בשורה משלה, כדי ששתיהן יהיו גדולות */
+.look .shab-day .panel h3.two { height: 124px; line-height: 1.04; }
+.look .shab-day .panel h3.two small { display: block; font-size: .74em; line-height: 1.04; }
 .look .shab-day .list-box { font-size: 104px; }
 .look .shab-day .rows li { line-height: 1.02; padding: .01em .06em; grid-gap: 12px; --lg-gap: 12px; gap: 12px; }
 .look .shab-day .rows .nm { line-height: 1.02; }
@@ -864,11 +869,11 @@ html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0
 .look .pqtree .lf-par { font-weight: 900; color: var(--t-nm); }
 .look .pqtree .lf-date { font-weight: 900; color: var(--t-dt); }
 /* השלט התחתון: הכול בפנים, רחב יותר ובכתב גדול */
-.look .plaque-wrap { height: 160px !important; }
-.look .plaque, html.look.tall .plaque { width: 1420px !important; height: 160px; padding: 0 110px 0 30px !important; }
+.look .plaque-wrap { height: 152px !important; margin-bottom: 12px !important; }
+.look .plaque, html.look.tall .plaque { width: 1420px !important; height: 152px; padding: 0 110px 0 30px !important; }
 .look .plaque .orn { display: none; }
 .look .plaque .pl-candle { right: 40px !important; bottom: 4px !important; }
-.look .plaque .pl-body, html.look.tall .plaque .pl-body { font-family: Heebo, Arial, sans-serif; font-size: 68px; max-width: none; line-height: 1; height: 146px !important; justify-content: center; grid-gap: 0; --lg-gap: 0; gap: 0; }
+.look .plaque .pl-body, html.look.tall .plaque .pl-body { font-family: Heebo, Arial, sans-serif; font-size: 68px; max-width: none; line-height: 1; height: 142px !important; justify-content: center; grid-gap: 0; --lg-gap: 0; gap: 0; }
 .look .plaque .pl-body > div { flex: none; white-space: nowrap; font-family: Heebo, Arial, sans-serif; font-weight: 900; margin: 0; overflow: visible; }
 .look .plaque .pl-lead, html.look.tall .plaque .pl-lead { color: var(--t-hd); font-size: .58em; line-height: 1.02; }
 .look .plaque .pl-name { color: var(--t-nm); line-height: 1.04; }
