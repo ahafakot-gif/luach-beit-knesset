@@ -170,6 +170,7 @@
   function v2SideHtml(info, type, i) {
     const s = v2Side(info, type); if (!s) return null;
     setBg(s.pic || regaOf(info));
+    $('stage').className = 'm-' + s.mode; // לכל מסך צבע אחד: גם השורה העליונה והתחתונה
     const p = s.parts[(+i || 0) % s.parts.length];
     return `<div class="v2-tab shab-day m-${s.mode}">${v2Title(s.title, s.sub)}
       <div class="panel"><h3>${esc(p.h)}</h3><div class="fit list-box" data-min="40"><ul class="rows">${p.rows.join('')}</ul></div></div></div>`;
