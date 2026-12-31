@@ -811,5 +811,5 @@ wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
   if (!PREVIEW) addEventListener('dblclick', () => { location.href = 'admin.html'; });
   // מתחילים רק כשגם הנתונים וגם האותיות מוכנים, ואז הכול מופיע יחד
   const fontsIn = Promise.race([new Promise(r => setTimeout(r, 4000)), (() => { try { return Promise.all(['900 40px Heebo', '700 40px Heebo'].map(f => document.fonts.load(f, 'אבג'))); } catch (e) { return null; } })()]);
-  Promise.all([C.loadData(), fontsIn]).catch(() => [data]).then(a => { if (a[0]) data = a[0]; ready = true; next(); loop(); $('stage').classList.add('on'); });
+  Promise.all([C.loadData(), fontsIn]).catch(() => [data]).then(a => { if (a[0]) data = a[0]; ready = true; next(); loop(); document.documentElement.classList.add('on'); });
 })();

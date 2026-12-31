@@ -1078,7 +1078,7 @@ html.look.tall .v2-shab .v2-title b { font-size: 104px; line-height: 1.06; }
 .pl-row { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; }
 /* עד שהנתונים והאותיות מוכנים המסך מוסתר, ואז הכול מופיע יחד */
 #stage { opacity: 0; transition: opacity .6s ease; }
-#stage.on { opacity: 1; }
+html.on #stage { opacity: 1; }
 
 /* מסך השמות: "תהא נשמתם" לבד למעלה, רחוק מהפס; "אזכרת השבוע" בלוחית קטנה משלה מעל השלט התחתון (31.12.2026) */
 .look .pq-top { top: 10px; height: 54px; line-height: 1; }
