@@ -117,7 +117,7 @@
     return v2Title(title, '', ev) + `<div class="cols pray-even v2-wd">
       <div class="panel"><h3>${ended ? 'תפילות ' + esc(base.weekdayName) : 'תפילות היום'}</h3>${rowsHtml(pr)}</div>
       <div class="v2-side${ls.length > 1 ? ' two' : ''}">
-        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div>${r(nx.name, nx.at)}${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
+        ${nx ? `<div class="panel v2-next${nx.desc ? ' wd' : ''}"><div class="l">${when}</div>${r(nx.name, nx.at)}${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
         ${ls.length ? `<div class="panel v2-les"><h3>${esc(lsT)}</h3>${ls.map(x => r(x.name, x.at)).join('')}${teach ? `<div class="d fit" data-min="30">${esc(teach)}</div>` : ''}</div>` : ''}
       </div></div>`;
   }
@@ -150,7 +150,7 @@
     // שבת: שלושה חלקים, לכל אחד כותרת אחת — ערב שבת, יום השבת, מוצאי שבת. בשבת עצמה בלי ערב שבת
     const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah, end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
     const srt = L => L.sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
-    const after = p => p.at && hav && p.at >= hav - 60000;
+    const after = p => p.at && hav && (p.at >= hav - 60000 || /מוצ/.test(p.name));
     const fri = [{ at: sh.candle, h: v2Row('הדלקת נרות', '', sh.candle, true) }];
     try { if (C.chanukahCandles(data, new Date(sh.candle.getTime() - 60000))) { const ct = new Date(sh.candle.getTime() - (+data.settings.chanukahFriMinutes || 10) * 60000); fri.push({ at: ct, h: v2Row('הדלקת נרות חנוכה', '', ct, true) }); } } catch (e) { }
     sh.friItems.forEach(p => fri.push({ at: p.at, h: v2Row(p.name, '', p.at) }));
@@ -226,7 +226,8 @@
     // שמאל: הקדשת המסך — שתי שורות באותו רוחב
     put($('leftText'), String(s.leftText || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<div class="fl">${esc(x)}</div>`).join(''));
     const g = info.t;
-    put($('dateLine'), `${info.weekdayName} · ${info.hebDate} · ${C.pad(g.getDate())}/${C.pad(g.getMonth() + 1)}/${g.getFullYear()}`, true);
+    const dayN = holyEnded(info) && g.getDay() === 6 ? 'מוצאי שבת' : info.weekdayName; // אחרי צאת השבת
+    put($('dateLine'), `${dayN} · ${info.hebDate} · ${C.pad(g.getDate())}/${C.pad(g.getMonth() + 1)}/${g.getFullYear()}`, true);
     const ch = C.chanukahCandles(data, info.t);
     const events = info.eventNames.map(n => /^(ערב )?חנוכה/.test(n) && ch ? 'חנוכה · ' + ch.label : n);
     put($('parashaLine'), [info.parasha, C.haftaraFor(data, info.t)].concat(events).filter(Boolean).map(esc).join('<span class="sep"> · </span>'));
