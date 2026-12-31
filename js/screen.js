@@ -31,7 +31,7 @@
     st.style.setProperty('--ky', ky.toFixed(4));
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
     st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
-    st.style.setProperty('--cs', (1 + Math.min(ex, 360) / 360 * .42).toFixed(4)); // הנרות במסך השמות גדלים עם הגובה
+    st.style.setProperty('--cs', (1 + Math.min(ex, 360) / 360 * .36).toFixed(4)); // הנרות במסך השמות גדלים עם הגובה
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -534,7 +534,8 @@
     const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
     if (cell) {
       const w = W * .492 - 196, h = cell.offsetHeight - 34;
-      const n = Math.min(w / widest(a.names), h / 2.6), p = Math.min(w / widest(a.pars), n * .74), d = Math.min(w / widest(a.dates), n * .6);
+      const n = Math.min(w / widest(a.names), h / 2.6), air = Math.max(1, Math.min(1.12, h / (n * 2.75)));
+      const p = Math.min(w / widest(a.pars), n * .74 * air), d = Math.min(w / widest(a.dates), n * .6 * air);
       px('--n1', n); px('--n2', p); px('--n3', d);
     }
     if (wk) {
