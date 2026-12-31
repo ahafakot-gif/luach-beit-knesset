@@ -1076,6 +1076,9 @@ html.look.tall .pqtree .leaf.pq, html.look.tall .pqtree .leaf.pq-l, html.look.ta
 html.look .plaque .pl-body { top: 20px; height: 152px !important; }
 html.look.tall .pl-tab { top: -56px; height: 76px; line-height: 68px; font-size: 54px; }
 html.look.tall .plaque .pl-body { top: 24px; height: calc(150px + var(--ex, 0px) * .12) !important; }
+html.look:not(.tall) .pqtree { --kf: .9; }
+html.look:not(.tall) .pqtree .leaf .lf-date { font-size: 36.5px; }
+html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
