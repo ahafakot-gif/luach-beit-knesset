@@ -1097,7 +1097,7 @@ html.look:not(.tall) .pqtree { --kf: .9; }
 html.look:not(.tall) .pqtree .leaf .lf-date { font-size: 36.5px; }
 html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 /* מסך אזכרות השבוע: הפסוק לבד למעלה, הכותרת מתחתיו */
-.look .yz-top { top: 4px; }
+.look .yz-top { top: -2px; }
 .look .title.yz-ttl { margin-top: 74px; margin-bottom: 14px; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
