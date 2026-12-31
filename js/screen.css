@@ -1092,22 +1092,30 @@ html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 .look .yz-top { top: -2px; }
 .look .title.yz-ttl { margin-top: 74px; margin-bottom: 14px; }
 
-/* ===== מסך השמות: 14 לוחיות, 7 מכל צד, אחת למעלה ושלושה זוגות מתחתיה, ובאמצע "תהא נשמתם" (31.12.2026) ===== */
+/* ===== מסך השמות: 12 לוחיות, 6 מכל צד, שלוש שורות, ולמעלה לבד "תהא נשמתם" (31.12.2026) ===== */
 .nx { position: absolute; top: 0; right: -26px; bottom: -14px; left: -26px; }
 .nx-area { position: absolute; left: 0; right: 0; top: 0; bottom: 290px; bottom: calc(278px + var(--ex, 0px) * .15); }
 html:not(.tall) .nx-area { bottom: 226px; }
 .nx-names, .nx-wk { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.nx-top { position: absolute; left: 50%; top: 0; width: 440px; margin-left: -220px; height: 23%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.nx-top b { flex: none; font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: 52px; line-height: 1.16; color: var(--t-hd); white-space: nowrap; }
-.nx-top i { flex: none; display: block; width: 300px; height: 4px; margin: 8px 0; background: linear-gradient(90deg, rgba(200,153,47,0), #c8992f, rgba(200,153,47,0)); }
-.nx .cell, .nt { position: absolute; width: 449px; height: 23%; }
-.nx .c1 { right: 232px; } .nx .c8 { left: 232px; }
-.nx .c2, .nx .c4, .nx .c6 { right: 0; } .nx .c3, .nx .c5, .nx .c7 { right: 465px; }
-.nx .c9, .nx .c11, .nx .c13 { left: 465px; } .nx .c10, .nx .c12, .nx .c14 { left: 0; }
-.nx .c1, .nx .c8 { top: 0; } .nx .c2, .nx .c3, .nx .c9, .nx .c10 { top: 25.66%; } .nx .c4, .nx .c5, .nx .c11, .nx .c12 { top: 51.33%; } .nx .c6, .nx .c7, .nx .c13, .nx .c14 { top: 77%; }
+.nx-top { position: absolute; left: 0; right: 0; top: 0; height: 84px; display: flex; justify-content: center; align-items: center; }
+.nx-top b { flex: none; font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: 68px; line-height: 1.16; color: var(--t-hd); white-space: nowrap; }
+.nx-top i { flex: none; display: block; width: 260px; height: 4px; margin: 0 30px; background: linear-gradient(90deg, #c8992f, rgba(200,153,47,0)); }
+.nx-top i.l { background: linear-gradient(270deg, #c8992f, rgba(200,153,47,0)); }
+.nx .cell, .nt { position: absolute; width: 449px; height: 28%; height: calc((100% - 150px) / 3); }
+.nx .c1, .nx .c3, .nx .c5 { right: 0; } .nx .c2, .nx .c4, .nx .c6 { right: 465px; }
+.nx .c7, .nx .c9, .nx .c11 { left: 465px; } .nx .c8, .nx .c10, .nx .c12 { left: 0; }
+.nx .c1, .nx .c2, .nx .c7, .nx .c8 { top: 98px; }
+.nx .c3, .nx .c4, .nx .c9, .nx .c10 { top: calc(98px + (100% - 72px) / 3); }
+.nx .c5, .nx .c6, .nx .c11, .nx .c12 { top: calc(98px + (100% - 72px) / 1.5); }
+html:not(.tall) .nx-top { height: 70px; } html:not(.tall) .nx-top b { font-size: 60px; }
+html:not(.tall) .nx .cell, html:not(.tall) .nt { height: calc((100% - 112px) / 3); }
+html:not(.tall) .nx .c1, html:not(.tall) .nx .c2, html:not(.tall) .nx .c7, html:not(.tall) .nx .c8 { top: 76px; }
+html:not(.tall) .nx .c3, html:not(.tall) .nx .c4, html:not(.tall) .nx .c9, html:not(.tall) .nx .c10 { top: calc(76px + (100% - 58px) / 3); }
+html:not(.tall) .nx .c5, html:not(.tall) .nx .c6, html:not(.tall) .nx .c11, html:not(.tall) .nx .c12 { top: calc(76px + (100% - 58px) / 1.5); }
 .fr { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 60px solid transparent; border-image: url(../img/names/m-cream.svg) 100 fill / 60px stretch; }
 .cell .fr { border-width: 34px; border-image-width: 34px; }
 .nt { display: flex; flex-direction: column; justify-content: center; text-align: center; font-family: Heebo, Arial, sans-serif; font-weight: 900; }
+.nt > div { align-self: center; }
 .nt > div, .nw-in > div { flex: none; white-space: nowrap; overflow: visible; }
 .nt-n { color: var(--t-nm); font-size: var(--n1, 46px); line-height: 1.16; }
 .nt-p { color: var(--t-nm); font-size: var(--n2, 36px); line-height: 1.22; }
@@ -1123,8 +1131,8 @@ html:not(.tall) .nx-week { height: 188px; }
 .nw-d { font-size: var(--w2, 43px); color: var(--t-dt); }
 .nx-tab { position: absolute; left: 50%; top: -34px; width: 420px; margin-left: -210px; height: 62px; line-height: 54px; text-align: center; border: 4px solid #c8992f; border-radius: 18px; background: linear-gradient(180deg, var(--a1), var(--a2)); color: #fff; font-family: Heebo, Arial, sans-serif; font-weight: 900; font-size: 44px; z-index: 3; }
 /* הנר: אותו ציור כמו קודם, גוף קצר יותר ולהבה גדולה שזזה. זזה רק הלהבה, וההילה עומדת: חלק גם באייפד הישן */
-.candle.nc { position: absolute; right: -2px; bottom: 11px; width: 70px; height: 210px; transform: scale(.42); transform: scale(calc(var(--cs, 1) * .345)); transform-origin: 50% 100%; contain: none; }
-html:not(.tall) .cell .candle.nc { transform: scale(.36); }
+.candle.nc { position: absolute; right: -2px; bottom: 11px; width: 70px; height: 210px; transform: scale(.5); transform: scale(calc(var(--cs, 1) * .41)); transform-origin: 50% 100%; contain: none; }
+html:not(.tall) .cell .candle.nc { transform: scale(.4); }
 .nx-week .candle.nc { right: 70px; bottom: 22px; transform: scale(1); transform: scale(calc(var(--cs, 1) * .62 + .18)); }
 .nc .wax { height: 96px; }
 .nc .wick { bottom: 95px; height: 18px; width: 5px; }
@@ -1135,17 +1143,18 @@ html:not(.tall) .cell .candle.nc { transform: scale(.36); }
 @keyframes ncA { 0%, 100% { transform: rotate(-3deg) scale(1, 1); } 18% { transform: rotate(3deg) scale(.94, 1.08); } 36% { transform: rotate(6deg) scale(1.05, .93); } 55% { transform: rotate(-1deg) scale(.95, 1.1); } 76% { transform: rotate(-6deg) scale(1.04, .96); } }
 .nc.k2 .flame { animation-delay: -.9s; } .nc.k3 .flame { animation-delay: -1.7s; } .nc.k4 .flame { animation-delay: -2.2s; } .nc.k5 .flame { animation-delay: -1.3s; }
 
-/* ===== שבת: הלוחיות קצת קטנות יותר וצמודות לימין, כדי שיראו מאחור את הנרות והחלה (31.12.2026) ===== */
-.look .v2-shab { position: absolute; top: 0; right: -20px; left: 0; height: auto; bottom: 100px; margin-left: 374px; gap: 14px; }
-html.look.tall .v2-shab { bottom: 232px; bottom: calc(120px + var(--ex, 0px) * .32); margin-left: 374px; margin-left: calc(374px - var(--ex, 0px) * .18); gap: 16px; }
-html.look.tall .m-shabbat .sw-bg img { object-position: 51% center; }
-.look .v2-shab .v2-title { padding: 0 30px 4px; }
-.look .v2-shab .v2-title b { font-size: 72px; } .look .v2-shab .v2-title small { font-size: 48px; }
-html.look.tall .v2-shab .v2-title { padding: 0 30px 8px; } html.look.tall .v2-shab .v2-title b { font-size: 88px; } html.look.tall .v2-shab .v2-title small { font-size: 50px; }
-.look .v2-shab .v2-pair { gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); }
-.look .v2-shab .v2-pair.today { grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); }
-.look .v2-shab .v2-stack { gap: 16px; }
-.look .v2-shab .panel { padding: 8px 14px 4px; }
-.look .v2-shab .panel h3 { margin: -8px -14px 2px; }
-html.look.tall .v2-shab .panel h3 { font-size: 62px; height: 78px; }
+/* ===== שבת: לוחיות גדולות, ומשמאל נשאר פס צר שבו רואים נר אחד שלם וקצת חלה (31.12.2026) ===== */
+.look .v2-shab { position: absolute; top: 0; right: -20px; left: 0; height: auto; bottom: 34px; margin-left: 124px; gap: 14px; }
+html.look.tall .v2-shab { bottom: 60px; margin-left: 124px; gap: 18px; }
+/* התמונה מוגדלת מעט וזזה שמאלה: הנר השני עומד לבד בפס, הראשון מחוץ למסך */
+.look .m-shabbat .sw-bg img, html.look.tall .m-shabbat .sw-bg img { left: -308px; width: calc(100% + 308px); max-width: none; object-position: left center; }
+.look .v2-shab .v2-title { padding: 0 34px 4px; }
+.look .v2-shab .v2-title b { font-size: 80px; } .look .v2-shab .v2-title small { font-size: 54px; }
+html.look.tall .v2-shab .v2-title { padding: 0 30px 8px; } html.look.tall .v2-shab .v2-title b { font-size: 98px; } html.look.tall .v2-shab .v2-title small { font-size: 56px; }
+.look .v2-shab .v2-pair { gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr); }
+.look .v2-shab .v2-pair.today { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); }
+.look .v2-shab .v2-stack { gap: 18px; }
+.look .v2-shab .panel { padding: 10px 16px 6px; }
+.look .v2-shab .panel h3 { margin: -10px -16px 4px; }
+html.look.tall .v2-shab .panel h3 { font-size: 70px; height: 88px; }
 .look .v2-shab .rows .tm { padding-right: 10px; }

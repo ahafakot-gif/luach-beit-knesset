@@ -471,6 +471,7 @@
       const d = document.createElement('div'); d.className = 'tx tx-new'; d.innerHTML = html;
       if (window.lgQuiet) window.lgQuiet();
       host.appendChild(d);
+      narrow(d);
       if (full) { if (window.lgRun) window.lgRun(); autofit(d); }
       return d;
     });
@@ -542,13 +543,23 @@
     return namesScreen(leavesList, featured, week, dateOf);
   }
 
-  /* מסך השמות, 14 שמות בכל פעם, 7 מכל צד (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף, הכול ברגע אחד.
-     ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. גרסאות קודמות: ענף backup-2026-12-31-before-names (12), backup-2026-12-31-names4 (4) */
+  /* מסך השמות, 12 שמות בכל פעם, 6 מכל צד (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף, הכול ברגע אחד.
+     ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. גרסאות קודמות: ענף backup-2026-12-31-before-12 (14), backup-2026-12-31-names4 (4) */
   let nmPage = +params.get('p') || 0, nmWeek = 0; // ?p=3 לבדיקה: להתחיל מקבוצה מסוימת
   // גודל אות אחד לכל השמות, ארוכים וקצרים, בכל הקבוצות: לפי השם הארוך ביותר ברשימה. כך גם לשורת "בן/בת", לתאריך ולשלט התחתון
   let nmAll = null, nmCtx = null;
   const nmName = e => (e.name || '').trim() + (e.suffix ? ' ' + e.suffix : '');
   const nmPar = e => e.parent ? `${e.gender === 'f' ? 'בת' : 'בן'} ${e.parent.trim()}${e.suffix ? '' : ' ז"ל'}` : '';
+  // כל השמות באותו גודל. רק השורות הארוכות ביותר נעשות מעט צרות יותר (עד 14%), והגובה שלהן נשאר כמו של כולן
+  const NAR = .86; let nmFit = null;
+  function narrow(root) {
+    if (!nmFit || !nmCtx) return;
+    nmCtx.font = '900 100px Heebo, Arial, sans-serif';
+    Array.prototype.forEach.call(root.querySelectorAll('.nt > div'), el => {
+      const w = nmCtx.measureText(el.textContent).width / 100, k = nmFit[el.className] / w;
+      el.style.transform = k < 1 ? `scaleX(${k.toFixed(3)})` : '';
+    });
+  }
   function nameSizes() {
     const box = document.querySelectorAll('.nx'); if (!box.length || !nmAll) return;
     nmCtx = nmCtx || document.createElement('canvas').getContext('2d');
@@ -558,9 +569,11 @@
     const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
     if (cell) {
       const cw = cell.offsetWidth, h = cell.offsetHeight - 26;
-      const n = Math.min((cw - 62) / widest(a.names), h / 2.75);
-      const p = Math.min((cw - 112) / widest(a.pars), n * .8), d = Math.min((cw - 112) / widest(a.dates), n * .76);
+      const n = Math.min((cw - 48) / widest(a.names) / NAR, h / 2.8);
+      const p = Math.min((cw - 116) / widest(a.pars) / NAR, n * .8), d = Math.min((cw - 116) / widest(a.dates) / NAR, n * .76);
       px('--n1', n); px('--n2', p); px('--n3', d);
+      nmFit = { 'nt-n': (cw - 48) / Math.floor(n), 'nt-p': (cw - 116) / Math.floor(p), 'nt-d': (cw - 116) / Math.floor(d) };
+      narrow(nx);
     }
     if (wk) {
       const w = wk.offsetWidth - 236, h = wk.offsetHeight - 52;
@@ -568,7 +581,7 @@
       px('--w1', n); px('--w2', d);
     }
   }
-  const NM = 14;
+  const NM = 12;
   function namesScreen(list, featured, week, dateOf) {
     const n = list.length, per = Math.min(NM, n), total = Math.max(1, Math.ceil(n / NM));
     const day = e => dateOf(e).replace(/^נלב"ע /, '');
@@ -588,7 +601,7 @@
     }, 6000);
     const f = featured[nmWeek];
     const cells = Array.from({ length: per }, (_, i) => `<div class="cell c${i + 1}"><div class="fr"></div>${CANDLE('nc k' + (i % 5 + 1))}</div>`).join('');
-    return `<div class="nx"><div class="nx-area"><div class="nx-top"><i></i><b>תהא נשמתם<br>צרורה בצרור החיים</b><i></i></div>${cells}<div class="nx-names">${n ? names() : ''}</div></div>
+    return `<div class="nx"><div class="nx-area"><div class="nx-top"><i></i><b>תהא נשמתם צרורה בצרור החיים</b><i class="l"></i></div>${cells}<div class="nx-names">${n ? names() : ''}</div></div>
       ${f ? `<div class="nx-week"><div class="fr"></div>${CANDLE('nc k5')}<div class="nx-wk">${layer(tab(f) + wk(f))}</div></div>` : ''}</div>`;
   }
 
