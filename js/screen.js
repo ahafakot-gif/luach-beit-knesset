@@ -558,7 +558,7 @@
     const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
     if (cell) {
       const cw = cell.offsetWidth, h = cell.offsetHeight - 26;
-      const n = Math.min((cw - 30) / widest(a.names), h / 2.75);
+      const n = Math.min((cw - 62) / widest(a.names), h / 2.75);
       const p = Math.min((cw - 112) / widest(a.pars), n * .8), d = Math.min((cw - 112) / widest(a.dates), n * .76);
       px('--n1', n); px('--n2', p); px('--n3', d);
     }
