@@ -14,8 +14,8 @@
 @keyframes lgIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lgOut { from { opacity: 1; } to { opacity: 0; } }
 /* בעץ ובלוח התחתון: השם מתחלף ישר לשם הבא, בלי רגע ריק */
-.leaf .lt.fadeout, .plaque-wrap .pl-side.fadeout, .plaque .pl-body.fadeout { opacity: 1 !important; transition: none !important; }
-.leaf .lt.fadein, .plaque-wrap .pl-side.fadein, .plaque .pl-body.fadein { animation: none !important; }
+.leaf .lt.fadeout, .plaque .pl-body.fadeout { opacity: 1 !important; transition: none !important; }
+.leaf .lt.fadein, .plaque .pl-body.fadein { animation: none !important; }
 /* נרות: בלי טשטוש ובלי אנימציה כבדה (האייפד הישן נתקע מזה) */
 .candle .flame { filter: none !important; transition: none !important; }
 .candle .flame, .candle .glow { will-change: auto !important; }
