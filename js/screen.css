@@ -869,6 +869,9 @@ html.look:not(.tall) .cols.zm { grid-template-columns: minmax(0,2.75fr) minmax(0
 .look .plaque .orn { display: none; }
 .look .plaque .pl-candle { right: 40px !important; bottom: 4px !important; }
 .look .plaque .pl-body, html.look.tall .plaque .pl-body { font-family: Heebo, Arial, sans-serif; font-size: 68px; max-width: none; line-height: 1; height: 142px !important; justify-content: center; gap: 0; }
+/* מסך גבוה (אייפד): יש מקום, אז השלט והכתב בו גדלים */
+html.look.tall .plaque-wrap, html.look.tall .plaque { height: calc(152px + var(--ex, 0px) * .12) !important; }
+html.look.tall .plaque .pl-body { height: calc(142px + var(--ex, 0px) * .12) !important; font-size: 88px; }
 .look .plaque .pl-body > div { flex: none; white-space: nowrap; font-family: Heebo, Arial, sans-serif; font-weight: 900; margin: 0; overflow: visible; }
 .look .plaque .pl-lead, html.look.tall .plaque .pl-lead { color: var(--t-hd); font-size: .58em; line-height: 1.02; }
 .look .plaque .pl-name { color: var(--t-nm); line-height: 1.04; }
