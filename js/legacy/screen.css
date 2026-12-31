@@ -1068,6 +1068,14 @@ html.look.tall .v2-shab .v2-title b { font-size: 104px; line-height: 1.06; }
 .look .screen.leaving { animation: scrOut .4s ease both; }
 .look .screen.entering { animation: scrIn .6s ease .4s both; }
 
+/* מסך השמות: "תהא נשמתם" לבד למעלה, רחוק מהפס; "אזכרת השבוע" בלוחית קטנה משלה מעל השלט התחתון (31.12.2026) */
+.look .pq-top { top: 10px; height: 54px; line-height: 1; }
+html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: 172px !important; }
+html.look.tall .pqtree .leaf.pq, html.look.tall .pqtree .leaf.pq-l, html.look.tall .pqtree .leaf.pq-r { height: calc(172px * var(--ky, 1)) !important; }
+.look .pl-tab { position: absolute; z-index: 3; left: 50%; top: -44px; height: 60px; line-height: 52px; transform: translateX(-50%); padding: 0 40px; border: 4px solid #c8992f; border-radius: 18px; background: linear-gradient(180deg, var(--a1), var(--a2)); color: #fff; font-weight: 900; font-size: 42px; white-space: nowrap; box-shadow: 0 6px 14px rgba(0,0,0,.3); }
+html.look .plaque .pl-body { top: 20px; height: 152px !important; }
+html.look.tall .pl-tab { top: -56px; height: 76px; line-height: 68px; font-size: 54px; }
+html.look.tall .plaque .pl-body { top: 24px; height: calc(150px + var(--ex, 0px) * .12) !important; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */

@@ -452,7 +452,7 @@
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
   // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
-  const LEAVES = [54, 245, 436].reduce((L, y) => L.concat([0, 468, 936, 1404].map((x, i) => [x, y, 456, i < 2 ? 'r' : 'l'])), []);
+  const LEAVES = [70, 246, 422].reduce((L, y) => L.concat([0, 468, 936, 1404].map((x, i) => [x, y, 456, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
@@ -517,14 +517,15 @@
     // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
     const nL = leavesList.length, per = LEAVES.length, pages = [];
     for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
-    // השלט התחתון: הכול בפנים — למעלה "אזכרת השבוע", באמצע השם, למטה התאריך והתורם
-    const plaque = e => e ? `<div class="pl-lead">${week.includes(e) ? 'אזכרת השבוע · ' : ''}לעילוי נשמת</div><div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}${e.donor ? `<span> · נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
+    // השלט התחתון: לעילוי נשמת, השם, התאריך והתורם. "אזכרת השבוע" בלוחית קטנה משלה מעליו (31.12.2026)
+    const plaque = e => e ? `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}${e.donor ? `<span> · נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
       : `<div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
     const swapPlaque = e => {
       const wrap = document.querySelector('.plaque-wrap'), w = wrap && wrap.querySelector('.pl-body'); if (!w) return;
       w.classList.remove('fadein'); w.classList.add('fadeout');
       setTimeout(() => {
         w.innerHTML = plaque(e); autofit(wrap);
+        const tab = wrap.querySelector('.pl-tab'); if (tab) tab.style.visibility = week.includes(e) ? '' : 'hidden';
         w.classList.remove('fadeout'); void w.offsetWidth; w.classList.add('fadein');
       }, 300);
     };
@@ -536,7 +537,7 @@
     }, swap);
     return `<div class="iluy-tree">
         <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${leavesHtml(pages[0] || [])}</div></div>
-        <div class="plaque-wrap"><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
+        <div class="plaque-wrap"><div class="pl-tab" style="${week.includes(featured[0]) ? '' : 'visibility:hidden'}">אזכרת השבוע</div><div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(featured[0])}</div></div></div>
       </div>`;
   }
 
