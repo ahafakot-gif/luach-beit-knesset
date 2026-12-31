@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="look">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח בית הכנסת — מסך</title>
+<!-- באייפד/אייפון: "הוסף למסך הבית" פותח את המסך על כל התצוגה, בלי שורת הכתובת של ספארי -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="לוח בית הכנסת">
+<script>
+/* מכשיר ישן (למשל אייפד 4 עם iOS 10) מקבל את הגרסה מ-js/legacy. מכשיר חדש — את הרגילה, בלי שינוי. */
+window.LUACH_LEGACY = true;
+document.write('<link rel="stylesheet" href="js/' + (window.LUACH_LEGACY ? 'legacy/' : '') + 'screen.css">');
+</script>
+<script>if(/emu=1/.test(location.search))document.write('<style>:where(#stage *){min-height:0;min-width:0}</style>');</script></head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="top-right">
+      <img id="logo" alt="" hidden>
+      <div>
+        <div id="shulName"></div>
+        <div id="rightText" class="sub"></div>
+      </div>
+    </div>
+    <div class="top-center">
+      <div id="clock"><span id="hhmm">00:00</span><span id="ss">00</span></div>
+      <div id="dateLine"></div>
+      <div id="parashaLine"></div>
+    </div>
+    <div class="top-left">
+      <div id="leftText"></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <footer id="bottom">
+    <div id="ticker"></div>
+    <div id="progress"><i></i></div>
+  </footer>
+  <div id="countdown" hidden><div class="panel">
+    <div class="cd-title" id="cdTitle"></div>
+    <div class="cd-box" id="cdDigits">
+      <div class="cd-num"><b id="cdH">00</b>:<b id="cdM">00</b>:<b id="cdS">00</b></div>
+      <div class="cd-lbl"><span>שעות</span><span>דקות</span><span>שניות</span></div>
+    </div>
+    <div class="cd-at" id="cdAt"></div>
+  </div></div>
+</div>
+<script>
+(function () {
+  var L = window.LUACH_LEGACY, d = L ? 'js/legacy/' : 'js/';
+  var files = (L ? ['polyfills.js', 'gap.js'] : []).concat(['hebcal.min.js', 'core.js', 'screen.js']);
+  for (var i = 0; i < files.length; i++) document.write('<script src="' + d + files[i] + '"><\/script>');
+})();
+</script>
+</body>
+</html>
