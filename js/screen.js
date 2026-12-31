@@ -136,7 +136,10 @@
       const m = KEY_MODE[up.key] || 'chol', fast = ['tevet10', 'esther', 'tamuz17', 'gedalia', 'av9'].includes(up.key);
       const when = up.daysLeft === 1 ? 'מחר' : up.daysLeft === 2 ? 'בעוד יומיים' : `בעוד ${up.daysLeft} ימים`;
       const heb = new C.H.HDate(up.date).renderGematriya(true).replace(/ [^ ]+$/, '');
-      return { mode: m, pic: MODE_PIC[m], title: up.name, sub: when + ' · ' + heb, parts: chunk(fast ? 'תפילות הצום' : CHAG_NAME[m] ? 'תפילות החג' : 'תפילות היום', rowsList(up.items), 6) };
+      // אלה תפילות של יום אחר — הכותרת אומרת של איזה יום, אף פעם לא "תפילות היום"
+      const wd = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'][up.date.getDay()];
+      const head = fast ? 'תפילות הצום' : m === 'kippur' ? 'תפילות יום הכיפורים' : CHAG_NAME[m] ? 'תפילות החג' : `תפילות ${wd} · ${C.pad(up.date.getDate())}/${C.pad(up.date.getMonth() + 1)}`;
+      return { mode: m, pic: MODE_PIC[m], title: up.name, sub: when + ' · ' + heb, parts: chunk(head, rowsList(up.items), 6) };
     }
     if (info.status.isChag) {
       // סוף החג: היום הקדוש האחרון ברצף
