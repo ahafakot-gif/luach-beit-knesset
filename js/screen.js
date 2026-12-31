@@ -386,7 +386,7 @@
      מכשיר חדש: המסך כולו, עם הרקע שלו, זז כגוש אחד מצד לצד. בלי שקיפות, בלי מסכות, רק transform.
      מכשיר ישן, או מכשיר שלא עומד בקצב: החלפה נקייה ברגע אחד, כמו בלוח ניסן. */
   const LEAD = 3000, MOVE_MS = 750;
-  let live = null, nxt = null, moving = false;
+  let live = null, nxt = null, moving = false, slowMoves = 0;
   const keep = v => { try { if (v === undefined) return localStorage.getItem('luach_cut'); localStorage.setItem('luach_cut', v); } catch (e) { } return null; };
   let cut = params.get('move') ? params.get('move') === 'cut' : !!window.LUACH_LEGACY || keep() === '1';
   const inLive = sel => live && live.el.querySelector(sel);
@@ -442,7 +442,7 @@
       setTimeout(() => {
         moving = false; document.documentElement.classList.remove('mv');
         P.el.classList.remove('sw-go'); old.el.remove(); begin();
-        if (slow >= 3 && !params.get('move')) { cut = true; keep('1'); } // המכשיר לא עמד בקצב: מעכשיו החלפה נקייה
+        if (slow >= 3 && !params.get('move') && ++slowMoves >= 2) { cut = true; keep('1'); } // המכשיר לא עמד בקצב: מעכשיו החלפה נקייה
       }, MOVE_MS + 60);
     }));
   }
