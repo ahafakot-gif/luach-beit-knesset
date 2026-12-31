@@ -919,7 +919,7 @@ html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41
    =====================================================================  */
 /* הצבע של כל יום: a1/a2 — הפסים והכותרת הגדולה, hd — הכותרות בתוך הכרטיסים */
 .look #stage { --t-hd: var(--hd); background-color: #cdb98f; }
-.look .m-chol, .look #stage.m-chol { --a1: #2f6fc6; --a2: #17458f; --hd: #0a6b35; --t-hd: #0a6b35; }
+.look .m-chol, .look #stage.m-chol { --a1: #2f6fc6; --a2: #17458f; --hd: #17458f; --t-hd: #17458f; }
 .look .m-shabbat, .look #stage.m-shabbat { --a1: #93284c; --a2: #5a0f2b; --hd: #7d1539; --t-hd: #7d1539; }
 .look .m-pesach, .look #stage.m-pesach { --a1: #23824f; --a2: #0f4c2d; --hd: #0a6b35; --t-hd: #0a6b35; }
 .look .m-rosh, .look #stage.m-rosh { --a1: #7a3fa8; --a2: #43206a; --hd: #5a2a86; --t-hd: #5a2a86; }
@@ -957,7 +957,7 @@ html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41
 .look .v2-wd { grid-template-columns: minmax(0, 1fr) 760px !important; gap: 56px; padding: 0; margin-top: 26px; }
 .look .v2-side { display: flex; flex-direction: column; gap: 34px; min-height: 0; }
 .look .v2-side .panel { flex: 1 1 0; justify-content: center; }
-.look .v2-next { border-color: #b3160f !important; background: linear-gradient(180deg, #fff6d9, #f8dfa0) !important; }
+.look .v2-next { background: linear-gradient(180deg, #fff6d9, #f8dfa0) !important; }
 .look .v2-side .l { font-weight: 900; font-size: 58px; line-height: 1.1; color: #1c1206; text-align: center; }
 .look .v2-side .r { flex: none; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; margin: -.2em 0; white-space: nowrap; font-size: 132px; }
 .look .v2-side .n { font-weight: 900; font-size: .82em; color: var(--t-nm); }
@@ -1027,3 +1027,10 @@ html.look.tall .pqtree .leaf .lt { padding-top: 26px !important; }
 .look .v2-side.two .v2-next.wd .l { font-size: 48px; }
 .look .v2-side.two .v2-next.wd .r { font-size: 88px; }
 .look .v2-side.two .v2-next.wd .d { font-size: 42px; }
+
+/* כותרות הכרטיסים: אותיות לבנות על פס בצבע של המסך, כמו כותרת היום (31.12.2026). צבע אחד ראשי לכל מסך, אדום רק לשעה הקרובה ולתאריכים */
+.look .panel h3, .look .v2-side .l { flex: none; margin: -14px -34px 8px; padding: 0 34px 5px; border: 0; border-bottom: 4px solid #c8992f; border-radius: 19px 19px 0 0; background: linear-gradient(180deg, var(--a1), var(--a2)); color: #fff; text-align: center; white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.look .panel h3 small, .look .panel h3 .h3note { color: #ffe98f; }
+.look .v2-side .panel { justify-content: flex-start; }
+.look .v2-side .bd { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.look .v2-side .r, .look .v2-side .d { width: 100%; }

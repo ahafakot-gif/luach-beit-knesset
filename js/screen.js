@@ -117,8 +117,8 @@
     return v2Title(title, '', ev) + `<div class="cols pray-even v2-wd">
       <div class="panel"><h3>${ended ? 'תפילות ' + esc(base.weekdayName) : 'תפילות היום'}</h3>${rowsHtml(pr)}</div>
       <div class="v2-side${ls.length > 1 ? ' two' : ''}">
-        ${nx ? `<div class="panel v2-next${nx.desc ? ' wd' : ''}"><div class="l">${when}</div>${r(nx.name, nx.at)}${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
-        ${ls.length ? `<div class="panel v2-les"><h3>${esc(lsT)}</h3>${ls.map(x => r(x.name, x.at)).join('')}${teach ? `<div class="d fit" data-min="30">${esc(teach)}</div>` : ''}</div>` : ''}
+        ${nx ? `<div class="panel v2-next${nx.desc ? ' wd' : ''}"><div class="l">${when}</div><div class="bd">${r(nx.name, nx.at)}${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div></div>` : ''}
+        ${ls.length ? `<div class="panel v2-les"><h3>${esc(lsT)}</h3><div class="bd">${ls.map(x => r(x.name, x.at)).join('')}${teach ? `<div class="d fit" data-min="30">${esc(teach)}</div>` : ''}</div></div>` : ''}
       </div></div>`;
   }
 
