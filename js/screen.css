@@ -1183,3 +1183,7 @@ html:not(.tall) .nx1 .cell .nl { width: 74px; margin-left: -37px; }
 html:not(.tall) .nx3 .nt-n { font-size: 68px; } html:not(.tall) .nx3 .nt-p { font-size: 46px; } html:not(.tall) .nx3 .nt-d { font-size: 37px; }
 html:not(.tall) .nx3 .lamp { top: 2%; }
 .nw-in { top: 30px; bottom: 10px; }
+html:not(.tall) .nx2 .nt-n { font-size: 74px; } html:not(.tall) .nx2 .nt-p { font-size: 50px; } html:not(.tall) .nx2 .nt-d { font-size: 38px; }
+html:not(.tall) .nx2 .niche .ng { bottom: 14%; width: 160px; height: 160px; margin-left: -80px; }
+/* לצילום בלבד */
+html.z-bg #main > * { visibility: hidden !important; } html.z-nofl .nl, html.z-nofl .ng { visibility: hidden !important; } html.z-nofl .cell .ner { overflow: visible; }

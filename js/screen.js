@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const params = new URLSearchParams(location.search);
+  if (params.get('z')) document.documentElement.classList.add('z-' + params.get('z')); // צילום בלבד
   if (params.get('sim')) C.setSimulated(params.get('sim'));
   const PREVIEW = params.get('preview') === '1';
   const FORCE = params.get('screen'); // להצגת מסך מסוים בתצוגה מקדימה
