@@ -42,6 +42,66 @@
   });
   fit();
 
+  /* ---------- עיצוב חדש (תצוגה מקדימה בלבד: ?v2=1) — לכל סוג יום מסך משלו ---------- */
+  const V2 = params.get('v2');
+  if (V2) {
+    document.documentElement.classList.add('v2');
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/v2.css'; document.head.appendChild(l);
+  }
+  // הרקע לפי שעת היום: בוקר, יום, ערב, לילה (בלי שמש, ירח וכוכבים — רק צבע השמיים והאור)
+  function regaOf(info) {
+    if (params.get('bg')) return params.get('bg');
+    const z = C.zmanimFor(data, info.t), t = info.t.getTime(), m = 60000;
+    if (t < z.alot.getTime()) return 'night';
+    if (t < z.netz.getTime() + 180 * m) return 'morning';
+    if (t < z.shkia.getTime() - 40 * m) return 'day';
+    if (t < z.tzeit.getTime() + 15 * m) return 'evening';
+    return 'night';
+  }
+  function setMode(mode, pic) {
+    const st = $('stage'); st.className = 'm-' + mode;
+    st.style.backgroundImage = pic ? `url(img/rega/${pic}.jpg)` : '';
+  }
+  const v2Title = (h, sm) => `<div class="v2-title"><b>${esc(h)}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`;
+  // יום חול: תפילות היום בגדול, ולידן "התפילה הבאה" והשיעור — כמו באפליקציה
+  function v2Weekday(info) {
+    setMode('chol', regaOf(info));
+    const d = info.t, now = d.getTime();
+    const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
+    const ls = C.itemsForDate(data, 'lessons', d).map(x => /^שיעור (ראשון|שני)$/.test(x.name) ? Object.assign({}, x, { name: 'שיעור' }) : x);
+    let nx = pr.filter(p => p.at && p.at.getTime() >= now - 5 * 60000)[0], when = 'התפילה הבאה';
+    if (!nx) { nx = C.itemsForDate(data, 'prayers', C.addDays(C.dateOnly(d), 1)).filter(p => p.at)[0]; when = 'התפילה הבאה מחר'; }
+    return v2Title(info.weekdayName) + `<div class="cols pray-even v2-wd">
+      <div class="panel"><h3>תפילות היום</h3>${rowsHtml(pr)}</div>
+      <div class="v2-side">
+        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div><div class="r"><span class="n">${esc(nx.name)}</span><span class="t">${C.hm(nx.at)}</span></div>${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
+        ${ls.length ? `<div class="panel v2-les"><h3>שיעורי תורה</h3><div class="r"><span class="n">${esc(ls[0].name)}</span><span class="t">${C.hm(ls[0].at)}</span></div><div class="d">${esc(ls[0].teacher || '')}</div></div>` : ''}
+      </div></div>`;
+  }
+  // שבת: שולחן שבת בצד, ורשימה אחת גדולה. שני חצאים שמתחלפים (part=2 — אחר הצהריים ומוצאי שבת)
+  function v2Shabbat(info) {
+    setMode('shabbat', 'shabbat');
+    const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah;
+    const row = (n, sb, t) => `<li><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
+    const sub = t => `<li class="subh"><span>${esc(t)}</span></li>`;
+    const after = p => p.at && hav && p.at >= hav - 60000, am = p => p.at && p.at.getHours() < 12;
+    const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: row(p.name, p.desc, p.at) }))
+      .concat(sh.satLessons.map(p => ({ at: p.at, h: row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) }))).sort((x, y) => (x.at || 0) - (y.at || 0));
+    const p1 = [sub('ערב שבת')].concat(sh.friItems.map(p => row(p.name, '', p.at)), [sub('שבת בבוקר')], day.filter(am).map(x => x.h));
+    const p2 = [sub('אחר הצהריים')].concat(day.filter(x => !am(x)).map(x => x.h), [sub('מוצאי שבת')], sh.satItems.filter(after).map(p => row(p.name, '', p.at)));
+    const part = params.get('part') === '2' ? p2 : p1;
+    return `<div class="v2-tab shab-day">${v2Title('שבת קודש', [sh.parasha].concat(sh.special).filter(Boolean).join(' · '))}
+      <div class="panel"><div class="fit list-box" data-min="40"><ul class="rows">${part.join('')}</ul></div></div></div>`;
+  }
+  // חג: לכל חג שולחן ותמונה משלו
+  function v2Chag(info) {
+    setMode('pesach', 'pesach');
+    const d = info.status.holyDate, items = C.itemsForDate(data, 'prayers', d);
+    const z = C.zmanimFor(data, d), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
+    return `<div class="v2-tab shab-day">${v2Title('חג הפסח', 'חג כשר ושמח')}
+      <div class="panel"><h3>תפילות החג</h3><div class="fit list-box" data-min="40"><ul class="rows">${items.map(p => `<li><span class="nm">${esc(p.name)}${p.desc ? ` <em class="inl">${esc(p.desc)}</em>` : ''}</span><span class="tm">${C.hm(p.at)}</span></li>`).join('')}<li class="next"><span class="nm">צאת החג</span><span class="tm">${C.hm(end)}</span></li></ul></div></div></div>`;
+  }
+
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
   // הבהוב טבעי של הלהבה
   setInterval(() => {
@@ -256,7 +316,10 @@
     renderHeader(info);
     const main = $('main');
     let html = '';
-    switch (sc.type) {
+    if (V2 && sc.type === 'iluy') { setMode('iluy', ''); document.documentElement.classList.add('pl-' + (params.get('pl') || 'keshet')); }
+    switch (V2 && sc.type !== 'iluy' ? 'v2' + sc.type : sc.type) {
+      case 'v2prayers': html = v2Weekday(info); break;
+      case 'v2shabbat': html = info.status.isChag ? v2Chag(info) : v2Shabbat(info); break;
       case 'prayers': html = screenPrayers(info); break;
       case 'iluy': html = screenIluy(info, sc); break;
       case 'zmanim': html = screenZmanim(info); break;

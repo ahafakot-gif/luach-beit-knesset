@@ -1,0 +1,53 @@
+/* עיצוב חדש — בסיס רגוע כמו באפליקציה; לכל סוג יום: תמונה, צבע וכותרת גדולה משלו */
+.v2 #stage { --a1: #2f6fc6; --a2: #17458f; --hd: #0a6b35; background-color: #cdb98f; }
+.v2 #stage.m-shabbat { --a1: #93284c; --a2: #5a0f2b; --hd: #7d1539; }
+.v2 #stage.m-pesach { --a1: #23824f; --a2: #0f4c2d; --hd: #0a6b35; }
+.v2 #stage.m-chol { background-size: 1920px auto; background-position: center -46px; }
+.v2 #stage.m-shabbat, .v2 #stage.m-pesach { background-size: cover; background-position: center; }
+.v2 #top, .v2 #bottom { background: linear-gradient(180deg, var(--a1), var(--a2)); }
+.v2 #top { border-bottom: 5px solid #c8992f; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+.v2 .screen { inset: 16px 56px 22px; }
+
+.v2 .v2-title { flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 76px 8px; min-width: 560px;
+  border: 4px solid #c8992f; border-radius: 26px; background: linear-gradient(180deg, var(--a1), var(--a2)); box-shadow: 0 10px 24px rgba(0,0,0,.4); color: #fff; white-space: nowrap; }
+.v2 .v2-title b { font-weight: 900; font-size: 92px; line-height: 1.12; text-shadow: 0 4px 0 rgba(0,0,0,.28); }
+.v2 .v2-title small { font-weight: 900; font-size: 52px; line-height: 1.1; color: #ffe98f; }
+
+.v2 .panel { border: 4px solid #c8992f; border-radius: 24px; background: linear-gradient(180deg, #fffefa, #fbf2dc); box-shadow: 0 12px 28px rgba(0,0,0,.38); padding: 14px 34px 12px; }
+.v2 .panel::before { display: none; }
+.v2 .panel h3 { color: var(--hd); border-bottom: 3px solid #e4d2a4; }
+.v2 .rows li { border-bottom: 2px solid #e4d2a4; }
+.v2 .rows li:last-child { border-bottom: 0; }
+.v2 .rows li.next { background: #f8dfa0; border-radius: 16px; margin: 0 -14px; padding-left: 14px !important; padding-right: 14px !important; }
+.v2 .rows li.next .tm { color: #b3160f; }
+.v2 .rows li.subh { border-bottom: 3px solid #e4d2a4; }
+.v2 .rows li.subh span { color: var(--hd) !important; }
+
+/* יום חול */
+.v2 .v2-wd { grid-template-columns: minmax(0, 1fr) 720px !important; gap: 56px; padding: 0; margin-top: 26px; }
+.v2 .v2-side { display: flex; flex-direction: column; gap: 34px; min-height: 0; }
+.v2 .v2-side .panel { flex: 1 1 0; justify-content: center; }
+.v2 .v2-next { border-color: #b3160f !important; background: linear-gradient(180deg, #fff6d9, #f8dfa0) !important; }
+.v2 .v2-side .l { font-weight: 900; font-size: 58px; line-height: 1.1; color: #1c1206; text-align: center; }
+.v2 .v2-side .r { display: flex; justify-content: space-between; align-items: center; line-height: 1.05; white-space: nowrap; }
+.v2 .v2-side .n { font-weight: 900; font-size: 116px; color: var(--t-nm); }
+.v2 .v2-side .t { font-weight: 900; font-size: 146px; color: #b3160f; direction: ltr; }
+.v2 .v2-side .d { font-weight: 900; font-size: 54px; line-height: 1.1; color: #1c1206; text-align: center; white-space: nowrap; }
+.v2 .v2-les .n { font-size: 104px; } .v2 .v2-les .t { font-size: 124px; color: var(--t-tm); }
+.v2 .v2-les .d { font-size: 49px; }
+
+/* שבת וחג: התמונה משמאל, הרשימה מימין */
+.v2 .v2-tab { width: 1130px; height: 100%; display: flex; flex-direction: column; gap: 22px; margin-left: auto; margin-right: 0; }
+.v2 .v2-tab .v2-title { align-self: stretch; }
+.v2 .v2-tab .v2-title b { font-size: 118px; line-height: 1.08; }
+.v2 .v2-tab .panel { flex: 1; min-height: 0; }
+.v2 .v2-tab .list-box { font-size: 112px !important; }
+.v2 .v2-tab .rows li.subh span { font-size: .62em; }
+
+/* לוחיות השמות */
+html.v2.look .pqtree .leaf.pq, html.v2.look .pqtree .leaf.pq-l, html.v2.look .pqtree .leaf.pq-r { height: 176px !important; margin-top: -2px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent center/100% 100% no-repeat !important; }
+.v2.look .plaque { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent center/100% 100% no-repeat !important; height: 160px !important; }
+.v2.look .plaque-wrap { height: 160px !important; margin-bottom: 6px !important; }
+.v2.pl-keshet .pqtree .leaf.pq { background-image: url(../img/plates/keshet.svg) !important; } .v2.pl-keshet .plaque { background-image: url(../img/plates/keshet-w.svg) !important; }
+.v2.pl-megila .pqtree .leaf.pq { background-image: url(../img/plates/megila.svg) !important; } .v2.pl-megila .plaque { background-image: url(../img/plates/megila-w.svg) !important; }
+.v2.pl-gilufim .pqtree .leaf.pq { background-image: url(../img/plates/gilufim.svg) !important; } .v2.pl-gilufim .plaque { background-image: url(../img/plates/gilufim-w.svg) !important; }
