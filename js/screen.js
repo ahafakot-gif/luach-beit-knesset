@@ -42,15 +42,29 @@
   });
   fit();
 
-  /* ---------- עיצוב חדש (תצוגה מקדימה בלבד: ?v2=1) — לכל סוג יום מסך משלו ---------- */
-  const V2 = params.get('v2');
-  if (V2) {
-    document.documentElement.classList.add('v2');
-    document.documentElement.classList.add('pl-' + (params.get('pl') || 'keshet'));
+  /* ---------- לכל סוג יום מסך משלו: צבע, תמונת רקע וכותרת גדולה (31.12.2026) ---------- */
+  // הצבע של היום (הפסים למעלה ולמטה, הכותרות). הצבעים עצמם ב-screen.css: ‎.m-xxx
+  const KEY_MODE = { rh1: 'rosh', rh2: 'rosh', erev_kippur: 'kippur', kippur: 'kippur', sukkot: 'sukkot', chm_sukkot: 'sukkot', hoshana: 'sukkot', shmini: 'simchat',
+    chanukah: 'chanukah', tubishvat: 'tubishvat', purim: 'purim', shushan: 'purim', pesach: 'pesach', chm_pesach: 'pesach', pesach7: 'pesach', lagbaomer: 'lagbaomer', shavuot: 'shavuot',
+    atzmaut: 'atzmaut', yerushalayim: 'atzmaut', shoah: 'tzom', zikaron: 'tzom', gedalia: 'tzom', tevet10: 'tzom', esther: 'tzom', tamuz17: 'tzom', av9: 'tzom', rosh_chodesh: 'rc' };
+  // התמונה של כל יום (img/rega). אם אין — רואים את הבתים של ירושלים לפי שעת היום
+  const MODE_PIC = { rosh: 'rosh', kippur: 'kippur', sukkot: 'sukkot', simchat: 'simchat', tubishvat: 'tubishvat', purim: 'purim', pesach: 'pesach', lagbaomer: 'lagbaomer', shavuot: 'shavuot', atzmaut: 'atzmaut', tzom: 'tisha' };
+  const CHAG_NAME = { rosh: ['ראש השנה', 'שנה טובה ומתוקה'], kippur: ['יום הכיפורים', 'גמר חתימה טובה'], sukkot: ['חג הסוכות', 'מועדים לשמחה'], simchat: ['שמחת תורה', 'מועדים לשמחה'], pesach: ['חג הפסח', 'חג כשר ושמח'], shavuot: ['חג השבועות', 'חג שמח'] };
+  const modeOfKeys = keys => { const k = (keys || []).find(x => KEY_MODE[x]); return k ? KEY_MODE[k] : ''; };
+  const noonInfo = (t, add) => { const d = C.addDays(C.dateOnly(t), add || 0); d.setHours(12, 0, 0, 0); return C.dayInfo(data, d); };
+  // השבת או החג של היום כבר יצאו — מראים את היום הבא
+  const holyEnded = info => !info.status.holy && info.t.getHours() >= 12 && noonInfo(info.t).status.holy;
+  const modeOf = info => info.status.isChag ? (modeOfKeys(info.keys) || 'sukkot') : info.status.isShabbat ? 'shabbat' : (modeOfKeys(info.keys) || 'chol');
+  function dayMode(info) {
+    if (info.status.holy) return modeOf(info);
+    if (info.t.getHours() >= 12) { // ערב שבת וערב חג מהצהריים, וגם מוצאי שבת וחג
+      const tm = noonInfo(info.t, 1);
+      if (tm.status.holy || holyEnded(info)) return modeOf(tm);
+    }
+    return modeOf(info);
   }
   // הרקע לפי שעת היום: בוקר, יום, ערב, לילה (בלי שמש, ירח וכוכבים — רק צבע השמיים והאור)
   function regaOf(info) {
-    if (params.get('bg')) return params.get('bg');
     const z = C.zmanimFor(data, info.t), t = info.t.getTime(), m = 60000;
     if (t < z.alot.getTime()) return 'night';
     if (t < z.netz.getTime() + 180 * m) return 'morning';
@@ -58,49 +72,104 @@
     if (t < z.tzeit.getTime() + 15 * m) return 'evening';
     return 'night';
   }
-  function setMode(mode, pic) {
-    const st = $('stage'); st.className = 'm-' + mode;
-    st.style.backgroundImage = pic ? `url(img/rega/${pic}.jpg)` : '';
+  // תמונת הרקע מתחלפת ברכות, ורק אחרי שנטענה. תמונה שלא נטענה — נשאר קיר האבן, אף פעם לא מסך ריק
+  function setBg(name) {
+    const st = $('stage'), src = name ? `img/rega/${name}.jpg` : '';
+    if (st._bg === src) return;
+    st._bg = src;
+    const swap = el => {
+      const olds = Array.prototype.slice.call(st.querySelectorAll('.v2-bg'));
+      if (el) { st.insertBefore(el, olds.length ? olds[olds.length - 1].nextSibling : st.firstChild); void el.offsetWidth; el.classList.add('on'); }
+      else olds.forEach(o => o.classList.remove('on'));
+      setTimeout(() => olds.forEach(o => o.remove()), 1100);
+    };
+    if (!src) { swap(null); return; }
+    const im = new Image();
+    im.onload = () => { if (st._bg !== src) return; const d = document.createElement('div'); d.className = 'v2-bg'; d.style.backgroundImage = `url(${src})`; swap(d); };
+    im.onerror = () => { if (st._bg === src) { swap(null); st._bg = ''; } };
+    im.src = src;
   }
-  const v2Title = (h, sm) => `<div class="v2-title"><b>${esc(h)}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`;
+  const v2Title = (h, sm, ev) => `<div class="v2-title"><b>${esc(h)}${ev ? ` <i>${esc(ev)}</i>` : ''}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`;
+  const evNames = info => info.eventNames.filter(n => !/שבת|פרשת/.test(n));
+
   // יום חול: תפילות היום בגדול, ולידן "התפילה הבאה" והשיעור — כמו באפליקציה
   function v2Weekday(info) {
-    setMode('chol', regaOf(info));
-    const d = info.t, now = d.getTime();
+    const now = info.t.getTime(), ended = holyEnded(info);
+    const base = ended ? noonInfo(info.t, 1) : info;
+    const d = info.status.holy ? info.status.holyDate : base.t;
     const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
-    const ls = C.itemsForDate(data, 'lessons', d).map(x => /^שיעור (ראשון|שני)$/.test(x.name) ? Object.assign({}, x, { name: 'שיעור' }) : x);
-    let nx = pr.filter(p => p.at && p.at.getTime() >= now - 5 * 60000)[0], when = 'התפילה הבאה';
+    let nx = pr.filter(p => p.at && p.at.getTime() >= now - 5 * 60000)[0], when = ended ? 'התפילה הבאה מחר' : 'התפילה הבאה';
     if (!nx) { nx = C.itemsForDate(data, 'prayers', C.addDays(C.dateOnly(d), 1)).filter(p => p.at)[0]; when = 'התפילה הבאה מחר'; }
-    return v2Title(info.weekdayName) + `<div class="cols pray-even v2-wd">
-      <div class="panel"><h3>תפילות היום</h3>${rowsHtml(pr)}</div>
-      <div class="v2-side">
-        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div><div class="r fit" data-min="50"><span class="n">${esc(nx.name)}</span><span class="t">${C.hm(nx.at)}</span></div>${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
-        ${ls.length ? `<div class="panel v2-les"><h3>שיעורי תורה</h3><div class="r fit" data-min="50"><span class="n">${esc(ls[0].name)}</span><span class="t">${C.hm(ls[0].at)}</span></div><div class="d fit" data-min="30">${esc(ls[0].teacher || '')}</div></div>` : ''}
+    // שיעורים: של היום; אם אין היום — של היום הקרוב שיש בו שיעור
+    let ls = C.itemsForDate(data, 'lessons', d), lsT = 'שיעורי תורה';
+    if (!ls.length) for (let i = 1; i <= 7 && !ls.length; i++) {
+      const nd = C.addDays(C.dateOnly(d), i);
+      if (nd.getDay() === 6) continue;
+      ls = C.itemsForDate(data, 'lessons', nd).filter(x => x.day === 'chol');
+      lsT = 'שיעור ' + (i === 1 && !ended ? 'מחר' : 'ביום ' + ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי'][nd.getDay()]);
+    }
+    if (ls.length === 1 && /^שיעור (ראשון|שני)$/.test(ls[0].name)) ls = [Object.assign({}, ls[0], { name: 'שיעור' })];
+    ls = ls.slice(0, 2);
+    const teach = ls.map(x => x.teacher || '').filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
+    const title = ended ? (noonInfo(info.t).status.isChag ? 'מוצאי החג' : 'מוצאי שבת') : info.weekdayName;
+    const ev = ended ? '' : (evNames(info)[0] || (info.t.getDay() === 5 && !info.status.holy ? 'ערב שבת קודש' : ''));
+    const r = (n, t) => `<div class="r fit" data-min="40"><span class="n">${esc(n)}</span><span class="t">${C.hm(t)}</span></div>`;
+    return v2Title(title, '', ev) + `<div class="cols pray-even v2-wd">
+      <div class="panel"><h3>${ended ? 'תפילות ' + esc(base.weekdayName) : 'תפילות היום'}</h3>${rowsHtml(pr)}</div>
+      <div class="v2-side${ls.length > 1 ? ' two' : ''}">
+        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div>${r(nx.name, nx.at)}${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
+        ${ls.length ? `<div class="panel v2-les"><h3>${esc(lsT)}</h3>${ls.map(x => r(x.name, x.at)).join('')}${teach ? `<div class="d fit" data-min="30">${esc(teach)}</div>` : ''}</div>` : ''}
       </div></div>`;
   }
-  // שבת: שולחן שבת בצד, ורשימה אחת גדולה. שני חצאים שמתחלפים (part=2 — אחר הצהריים ומוצאי שבת)
-  function v2Shabbat(info) {
-    setMode('shabbat', 'shabbat');
-    const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah;
-    const row = (n, sb, t) => `<li><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
-    const hi = (n, t) => `<li class="next"><span class="nm">${esc(n)}</span><span class="tm">${C.hm(t)}</span></li>`;
+
+  // מסך עם תמונה בצד ורשימה אחת גדולה. רשימה ארוכה מתחלקת לחלקים שמתחלפים, כדי שהאותיות יישארו גדולות
+  const chunk = (h, rows, max) => {
+    if (rows.length <= max) return [{ h, rows }];
+    const n = Math.ceil(rows.length / max), per = Math.ceil(rows.length / n), out = [];
+    for (let i = 0; i < n; i++) out.push({ h, rows: rows.slice(i * per, (i + 1) * per) });
+    return out;
+  };
+  const v2Row = (n, sb, t, hi) => `<li${hi ? ' class="next"' : ''}><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
+  function v2Side(info, type) {
+    if (type === 'holiday') {
+      const up = C.upcomingHoliday(data, info.t); if (!up) return null;
+      const m = KEY_MODE[up.key] || 'chol', fast = ['tevet10', 'esther', 'tamuz17', 'gedalia', 'av9'].includes(up.key);
+      const when = up.daysLeft === 1 ? 'מחר' : up.daysLeft === 2 ? 'בעוד יומיים' : `בעוד ${up.daysLeft} ימים`;
+      const heb = new C.H.HDate(up.date).renderGematriya(true).replace(/ [^ ]+$/, '');
+      return { mode: m, pic: MODE_PIC[m], title: up.name, sub: when + ' · ' + heb, parts: chunk(fast ? 'תפילות הצום' : CHAG_NAME[m] ? 'תפילות החג' : 'תפילות היום', rowsList(up.items), 6) };
+    }
+    if (info.status.isChag) {
+      // סוף החג: היום הקדוש האחרון ברצף
+      const d = info.status.holyDate, m = modeOf(info), nm = CHAG_NAME[m] || [evNames(info)[0] || 'חג שמח', 'מועדים לשמחה'];
+      let last = d;
+      for (let i = 1; i < 4; i++) { const n = noonInfo(d, i); if (n.status.holy) last = C.dateOnly(n.t); else break; }
+      const z = C.zmanimFor(data, last), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
+      const rows = rowsList(C.itemsForDate(data, 'prayers', d)).concat([v2Row('צאת החג', '', end)]);
+      return { mode: m, pic: MODE_PIC[m], title: info.keys.includes('pesach7') ? 'שביעי של פסח' : nm[0], sub: info.status.isShabbat ? 'שבת קודש · ' + nm[1] : nm[1], parts: chunk(m === 'kippur' ? 'תפילות היום' : 'תפילות החג', rows, 7) };
+    }
+    // שבת: שלושה חלקים, לכל אחד כותרת אחת — ערב שבת, יום השבת, מוצאי שבת. בשבת עצמה בלי ערב שבת
+    const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah, end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
+    const srt = L => L.sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
     const after = p => p.at && hav && p.at >= hav - 60000;
-    // שלושה חלקים שמתחלפים, לכל אחד כותרת אחת: ערב שבת, יום השבת, מוצאי שבת
-    const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: row(p.name, p.desc, p.at) }))
-      .concat(sh.satLessons.map(p => ({ at: p.at, h: row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) }))).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
-    const end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
-    const out = [{ at: end - 60000, h: hi('צאת השבת', end) }].concat(sh.satItems.filter(after).map(p => ({ at: p.at, h: row(p.name, '', p.at) })), [{ at: sh.rt, h: row('רבנו תם', '', sh.rt) }]).sort((x, y) => x.at - y.at).map(x => x.h);
-    const parts = { 1: ['ערב שבת', [{ at: sh.candle, h: hi('הדלקת נרות', sh.candle) }].concat(sh.friItems.map(p => ({ at: p.at, h: row(p.name, '', p.at) }))).sort((x, y) => x.at - y.at).map(x => x.h)], 2: ['יום השבת', day], 3: ['מוצאי שבת', out] };
-    const part = parts[params.get('part')] || parts[1];
-    return `<div class="v2-tab shab-day">${v2Title('שבת קודש', [sh.parasha].concat(sh.special).filter(Boolean).join(' · '))}
-      <div class="panel"><h3>${part[0]}</h3><div class="fit list-box" data-min="40"><ul class="rows">${part[1].join('')}</ul></div></div></div>`;
+    const fri = [{ at: sh.candle, h: v2Row('הדלקת נרות', '', sh.candle, true) }];
+    try { if (C.chanukahCandles(data, new Date(sh.candle.getTime() - 60000))) { const ct = new Date(sh.candle.getTime() - (+data.settings.chanukahFriMinutes || 10) * 60000); fri.push({ at: ct, h: v2Row('הדלקת נרות חנוכה', '', ct, true) }); } } catch (e) { }
+    sh.friItems.forEach(p => fri.push({ at: p.at, h: v2Row(p.name, '', p.at) }));
+    const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: v2Row(p.name, p.desc, p.at) }))
+      .concat(sh.satLessons.map(p => ({ at: p.at, h: v2Row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) })));
+    const out = [{ at: new Date(end.getTime() - 60000), h: v2Row('צאת השבת', '', end, true) }, { at: sh.rt, h: v2Row('רבנו תם', '', sh.rt) }]
+      .concat(sh.satItems.filter(after).map(p => ({ at: p.at, h: v2Row(p.name, '', p.at) })));
+    let parts = chunk('יום השבת', srt(day), 7).concat([{ h: 'מוצאי שבת', rows: srt(out) }]);
+    if (!info.status.holy) parts = [{ h: 'ערב שבת', rows: srt(fri) }].concat(parts);
+    const satEv = sh.parasha ? [] : evNames(noonInfo(sh.sat)).slice(0, 1);
+    const near = info.status.holy || (info.t.getDay() === 5);
+    return { mode: 'shabbat', pic: 'shabbat', title: near ? 'שבת קודש' : 'שבת הקרובה', sub: [sh.parasha].concat(satEv, sh.special).filter(Boolean).join(' · '), parts };
   }
-  // חג: לכל חג שולחן ותמונה משלו
-  function v2Chag(info) {
-    setMode('pesach', params.get('pic') || 'pesach');
-    const d = info.status.holyDate, items = C.itemsForDate(data, 'prayers', d);
-    return `<div class="v2-tab shab-day">${v2Title('חג הפסח', 'חג כשר ושמח')}
-      <div class="panel"><h3>תפילות החג</h3><div class="fit list-box" data-min="40"><ul class="rows">${items.map(p => `<li><span class="nm">${esc(p.name)}${p.desc ? ` <em class="inl">${esc(p.desc)}</em>` : ''}</span><span class="tm">${C.hm(p.at)}</span></li>`).join('')}</ul></div></div></div>`;
+  function v2SideHtml(info, type, i) {
+    const s = v2Side(info, type); if (!s) return null;
+    setBg(s.pic || regaOf(info));
+    const p = s.parts[(+i || 0) % s.parts.length];
+    return `<div class="v2-tab shab-day m-${s.mode}">${v2Title(s.title, s.sub)}
+      <div class="panel"><h3>${esc(p.h)}</h3><div class="fit list-box" data-min="40"><ul class="rows">${p.rows.join('')}</ul></div></div></div>`;
   }
 
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
@@ -267,6 +336,8 @@
   }
 
   /* ---------- בניית סדר המסכים ---------- */
+  const SIDE = ['shabbat', 'holiday'];
+  let forceN = 0;
   function buildQueue() {
     const info = C.dayInfo(data);
     const holy = info.status.holy;
@@ -275,7 +346,9 @@
       if (!sc.on) return;
       if (holy && !sc.shabbat) return;
       if (!hasContent(sc.type, info)) return;
-      list.push(sc);
+      // שבת וחג: כל חלק של הרשימה הוא מסך בתור
+      const n = SIDE.includes(sc.type) ? (v2Side(info, sc.type) || { parts: [1] }).parts.length : 1;
+      for (let i = 0; i < n; i++) list.push(n > 1 ? Object.assign({}, sc, { part: i, seconds: Math.max(8, Math.round((+sc.seconds || 20) / 2)) }) : sc);
     });
     if (!list.length) list.push({ type: "clock", seconds: 30 });
     if (PREVIEW) window.__queue = list.map(x => x.type);
@@ -305,7 +378,7 @@
     clearInterval(subTimer); subTimer = null; document.body.classList.remove('only-clock');
     if (!queue.length || qi >= queue.length - 1) { queue = buildQueue(); qi = -1; }
     qi++;
-    const sc = FORCE ? { type: FORCE, seconds: 3600 } : queue[qi];
+    const sc = FORCE ? { type: FORCE, seconds: SIDE.includes(FORCE) && !params.get('part') ? 9 : 3600, part: params.get('part') ? params.get('part') - 1 : forceN++ } : queue[qi];
     slotStart = Date.now();
     slotEnd = slotStart + Math.max(3, +sc.seconds || 15) * 1000;
     try { render(sc); errors = 0; }
@@ -317,17 +390,15 @@
     renderHeader(info);
     const main = $('main');
     let html = '';
-    if (V2 && sc.type === 'iluy') setMode('iluy', '');
-    switch (V2 && sc.type !== 'iluy' ? 'v2' + sc.type : sc.type) {
-      case 'v2prayers': html = v2Weekday(info); break;
-      case 'v2shabbat': html = info.status.isChag ? v2Chag(info) : v2Shabbat(info); break;
-      case 'prayers': html = screenPrayers(info); break;
+    $('stage').className = 'm-' + dayMode(info);
+    if (!SIDE.includes(sc.type)) setBg(['prayers', 'zmanim'].includes(sc.type) ? regaOf(info) : '');
+    switch (sc.type) {
+      case 'prayers': html = v2Weekday(info); break;
+      case 'shabbat': case 'holiday': html = v2SideHtml(info, sc.type, sc.part) || screenClock(info); break;
       case 'iluy': html = screenIluy(info, sc); break;
       case 'zmanim': html = screenZmanim(info); break;
       case 'messages': html = screenMessages(info, sc); break;
       case 'parnasim': html = screenParnasim(); break;
-      case 'shabbat': html = screenShabbat(info); break;
-      case 'holiday': html = screenHoliday(info); break;
       case 'chanukah': html = screenChanukah(info); break;
       case 'yahrzeit': html = screenYahrzeit(info, sc); break;
       default: html = screenClock(info);
@@ -344,56 +415,27 @@
     requestAnimationFrame(autofit);
   }
 
-  function rowsHtml(items, withTeacher, noMark) {
-    const t = C.now().getTime();
-    let nextMarked = !!noMark;
-    const today = C.dateOnly(C.now()).getTime();
-    if (!noMark && items.length && items[0].at && C.dateOnly(items[0].at).getTime() !== today) nextMarked = true;
-    if (!items.length) return '<div class="empty">אין נתונים להיום</div>';
-    return '<div class="fit list-box"><ul class="rows">' + items.map(p => {
-      let cls = '';
+  function rowsList(items) {
+    const t = C.now().getTime(), today = C.dateOnly(C.now()).getTime();
+    let marked = !!(items.length && items[0].at && C.dateOnly(items[0].at).getTime() !== today);
+    return items.map(p => {
       // לא מעמעמים תפילות שעברו — הכל נשאר מלא; רק הקרובה מסומנת
-      const gone = !noMark && p.at && p.at.getTime() < t - 5 * 60000 && C.dateOnly(p.at).getTime() === today;
-      if (!gone && p.at && !nextMarked) { cls = 'next'; nextMarked = true; }
+      const nxt = !marked && p.at && p.at.getTime() >= t - 5 * 60000; if (nxt) marked = true;
       const allWeek = p.weekdays && [0, 1, 2, 3, 4].every(i => p.weekdays.includes(i));
       const days = (p.weekdays && p.weekdays.length && p.weekdays.length < 6 && !allWeek) ? 'בימים ' + p.weekdays.map(i => ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'][i]).join(' ') + ' בלבד' : '';
       const sub = [p.desc, days].filter(Boolean).join(' · ');
-      // שיעור: השם והשעה בשורה אחת, הימים והרב מתחת לכל הרוחב
-      if (withTeacher) return `<li class="les ${cls}"><div class="l1"><span class="nm">${esc(p.name)}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></div>${sub ? `<div class="l2">${esc(sub)}</div>` : ''}${p.teacher ? `<div class="l2">${esc(p.teacher)}</div>` : ''}</li>`;
-      const teach = withTeacher && p.teacher ? `<small class="teach">${esc(p.teacher)}</small>` : '';
-      const subH = sub ? ((withTeacher || sub.length > 12) ? `<small>${esc(sub)}</small>` : ` <em class="inl">${esc(sub)}</em>`) : ''; // הערה ארוכה — בשורה קטנה מתחת
-      return `<li class="${cls}"><span class="nm">${esc(p.name)}${subH}${teach}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></li>`;
-    }).join('') + '</ul></div>';
+      const subH = sub ? (sub.length > 12 ? `<small>${esc(sub)}</small>` : ` <em class="inl">${esc(sub)}</em>`) : ''; // הערה ארוכה — בשורה קטנה מתחת
+      return `<li class="${nxt ? 'next' : ''}"><span class="nm">${esc(p.name)}${subH}</span><span class="tm">${p.at ? C.hm(p.at) : ''}</span></li>`;
+    });
   }
-
-  function screenPrayers(info) {
-    const d = info.status.holy ? info.status.holyDate : info.t;
-    const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
-    let ls = C.itemsForDate(data, 'lessons', d), lsTitle = 'שיעורי תורה', lsNote = '';
-    // אין שיעור היום — מציגים את שיעורי השבוע (עם הימים)
-    if (!ls.length && !info.status.holy) {
-      const seen = new Set(), week = [];
-      for (let i = 1; i <= 7; i++) {
-        const nd = C.addDays(C.dateOnly(d), i);
-        if (nd.getDay() === 6) continue; // שיעורי שבת מוצגים במסך השבת
-        C.itemsForDate(data, 'lessons', nd).filter(x => x.day === 'chol').forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); week.push(x); } });
-      }
-      ls = week.sort((a, b) => (a.at.getHours() * 60 + a.at.getMinutes()) - (b.at.getHours() * 60 + b.at.getMinutes()));
-      lsTitle = 'שיעורי השבוע'; lsNote = 'היום אין שיעור';
-    }
-    // ביום עם שיעור אחד — רק "שיעור"; ביום עם שניים — "שיעור ראשון" / "שיעור שני"
-    if (!lsNote && ls.length === 1 && /^שיעור (ראשון|שני)$/.test(ls[0].name)) ls = [Object.assign({}, ls[0], { name: 'שיעור' })];
-    const ttl = info.status.holy ? 'זמני התפילות' : 'זמני תפילות ושיעורים';
-    return `<div class="title">${ttl}</div>
-      <div class="cols two pray-even">
-        <div class="panel"><h3>תפילות היום</h3>${rowsHtml(pr)}</div>
-        <div class="panel"><h3>${lsTitle}${lsNote ? ` <span class="h3note">· ${lsNote}</span>` : ''}</h3>${ls.length ? rowsHtml(ls, true, !!lsNote) : '<div class="empty">אין שיעורים השבוע</div>'}</div>
-      </div>`;
+  function rowsHtml(items) {
+    if (!items.length) return '<div class="empty">אין נתונים להיום</div>';
+    return '<div class="fit list-box"><ul class="rows">' + rowsList(items).join('') + '</ul></div>';
   }
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
   // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
-  const LEAVES = (V2 ? [54, 245, 436] : [72, 250, 428]).reduce((L, y) => L.concat((V2 ? [0, 468, 936, 1404] : [0, 462, 924, 1386]).map((x, i) => [x, y, V2 ? 456 : 446, i < 2 ? 'r' : 'l'])), []);
+  const LEAVES = [54, 245, 436].reduce((L, y) => L.concat([0, 468, 936, 1404].map((x, i) => [x, y, 456, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
@@ -533,93 +575,6 @@
   function screenParnasim() {
     const list = parnasimNow();
     return `<div class="title">פרנסי היום</div><div class="msg"><div class="panel">${list.map(p => `<p style="font-family:Frank;font-weight:900;font-size:84px;color:var(--blue2)">${esc(p.text)}</p>`).join('')}</div></div>`;
-  }
-
-  function screenChag(info) {
-    const d = info.status.holyDate;
-    const items = C.itemsForDate(data, 'prayers', d);
-    const lessons = C.itemsForDate(data, 'lessons', d);
-    // סוף החג: היום הקדוש האחרון ברצף
-    let last = d;
-    for (let i = 1; i < 4; i++) { const n = C.addDays(d, i); const hs = C.holyStatus(data, new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12)); if (hs.holy) last = n; else break; }
-    const zl = C.zmanimFor(data, last);
-    const end = data.settings.havdalahMode === 'rt' ? zl.rt : zl.havdalah;
-    const name = info.eventNames.filter(n => !/חנוכה|ראש חודש/.test(n))[0] || 'חג שמח';
-    const ph = C.chagPhotoFor(data, d);
-    return (ph ? `<div class="chag-photo" style="background-image:url(img/chag/${ph}.jpg)"></div>` : '') + `<div class="title${ph ? ' on-photo' : ''}">${esc(name.replace(/:.*$/, ''))}<small>מועדים לשמחה</small></div>
-      ${ph ? `<div class="chag-side panel rows-${Math.min(items.length + 1, 9)}"><h3>זמני התפילות</h3>${rowsHtml(items)}<div class="chag-end">צאת החג <b>${C.hm(end)}</b></div></div>` : ''}
-      <div class="cols two"${ph ? ' style="display:none"' : ''}>
-        <div class="panel"><h3>זמני התפילות</h3>${rowsHtml(items)}</div>
-        <div class="panel"><h3>צאת החג</h3><div class="list-box"><ul class="rows"><li><span class="nm">צאת החג</span><span class="tm">${C.hm(end)}</span></li></ul></div>
-          ${lessons.length ? `<h3 style="margin-top:20px">שיעורים</h3>${rowsHtml(lessons, true)}` : ''}</div>
-      </div>`;
-  }
-
-  function screenShabbat(info) {
-    if (info.status.isChag) return screenChag(info);
-    const sh = C.shabbatInfo(data, info.t);
-    const hav = data.settings.havdalahMode === 'rt' ? sh.rt : sh.havdalah;
-    const row = (n, t, cls) => `<li class="${cls || ''}"><span class="nm">${esc(n)}</span><span class="tm">${C.hm(t)}</span></li>`;
-    const rowSub = (n, sb, t) => `<li><span class="nm">${esc(n)}${sb ? `<small>${esc(sb)}</small>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
-    const sub = t => `<li class="subh"><span>${esc(t)}</span></li>`;
-    const right = [sub('ערב שבת'), row('הדלקת נרות', sh.candle, 'hi')].concat(sh.friItems.map(p => row(p.name, p.at)))
-      .concat([sub('מוצאי שבת'), row('צאת השבת', hav, 'hi'), row('רבנו תם', sh.rt)]).join('');
-    // אותה תפילה בכמה מניינים (קומה א' / קומה ב') — בשורה אחת עם שתי שעות
-    const merged = [];
-    sh.satItems.forEach(p => { const m = merged.find(x => x.name === p.name); if (m) m.list.push(p); else merged.push({ name: p.name, list: [p] }); });
-    const multiRow = m => m.list.length === 1 ? row(m.name, m.list[0].at)
-      : `<li><span class="nm">${esc(m.name)}</span><span class="tms">${m.list.map(p => `<span class="tm">${C.hm(p.at)}${p.desc ? `<small>${esc(p.desc)}</small>` : ''}</span>`).join('')}</span></li>`;
-    const rowIn = (n, sb, t) => `<li><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
-    const after = p => p.at && hav && p.at >= hav - 60000; // תפילות של מוצאי שבת
-    // יום השבת: תפילות ושיעורים יחד, לפי סדר השעות
-    const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: rowIn(p.name, p.desc, p.at) }))
-      .concat(sh.satLessons.map(p => ({ at: p.at, h: rowIn(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) })))
-      .sort((x, y) => (x.at || 0) - (y.at || 0));
-    const motzash = sh.satItems.filter(after).map(p => ({ at: p.at, h: rowIn(p.name, p.desc, p.at) }))
-      .concat([{ at: sh.rt, h: row('רבנו תם', sh.rt) }]).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
-    const parTitle = esc(sh.parasha || 'שבת קודש') + (sh.special.length ? ` <small>${esc(sh.special.join(' · '))}</small>` : '');
-    const box = (h, rows) => `<div class="panel"><h3 class="fit${/<small/.test(h) ? ' two' : ''}" data-min="30">${h}</h3><div class="fit list-box" data-min="34"><ul class="rows">${rows.join('')}</ul></div></div>`;
-    // בשבת עצמה — בלי ערב שבת: מימין הבוקר, משמאל אחר הצהריים ומוצאי שבת (הכל לפי הסדר)
-    if (info.status.holy) {
-      // חצי מימין וחצי משמאל — הכל לפי סדר השעות
-      const all = day.map(x => x.h).concat([sub('מוצאי שבת')], motzash);
-      let cut = Math.ceil(all.length / 2); if (/subh/.test(all[cut - 1] || '')) cut--;
-      return `<div class="cols two shab-day">
-        ${box('שבת קודש · ' + parTitle, all.slice(0, cut))}
-        ${box('שבת קודש · המשך', all.slice(cut))}
-      </div>`;
-    }
-    // ערב שבת: רק לפי סדר השעות (בלי הדלקת נרות שבת); בחנוכה — הדלקת נרות חנוכה
-    const fri = [];
-    try { if (sh.candle && C.chanukahCandles(data, new Date(sh.candle.getTime() - 60000))) { const ct = new Date(sh.candle.getTime() - (+data.settings.chanukahFriMinutes || 10) * 60000); fri.push({ at: ct, h: row('הדלקת נרות חנוכה', ct, 'hi') }); } } catch (e) { }
-    sh.friItems.forEach(p => fri.push({ at: p.at, h: row(p.name, p.at) }));
-    fri.sort((x, y) => (x.at || 0) - (y.at || 0));
-    // הכל לפי הסדר: מימין ערב שבת ושבת בבוקר, משמאל שבת אחר הצהריים ומוצאי שבת
-    const am = d => d.at && d.at.getHours() < 12;
-    const rightRows = fri.map(x => x.h).concat(day.some(am) ? [sub('שבת בבוקר')] : [], day.filter(am).map(x => x.h));
-    const leftRows = day.filter(d => !am(d)).map(x => x.h).concat([sub('מוצאי שבת')], motzash);
-    return `<div class="cols two shab-day">
-        ${box('ערב שבת', rightRows)}
-        ${box('שבת קודש · ' + parTitle, leftRows)}
-      </div>`;
-  }
-
-  function screenHoliday(info) {
-    const up = C.upcomingHoliday(data, info.t);
-    if (!up) return screenClock(info);
-    const d = up.date;
-    let when = up.daysLeft === 1 ? 'מחר' : `בעוד ${up.daysLeft} ימים`;
-    if (up.key === 'chanukah') when += ' · הדלקת נר ראשון בערב';
-    const ph = C.chagPhotoFor(data, d, up.key);
-    // צום — לא "חג": כותרות משלו, ובצד זמני תחילת הצום וסיומו
-    const fast = ['tevet10', 'esther', 'tamuz17', 'gedalia', 'av9'].includes(up.key);
-    const tP = fast ? 'זמני התפילות בצום' : 'זמני התפילות בחג';
-    const tZ = fast ? 'זמני הצום' : 'זמני היום בחג';
-    return (ph ? `<div class="chag-photo" style="background-image:url(img/chag/${ph}.jpg)"></div>` : '') + `<div class="title${ph ? ' on-photo' : ''}">${esc(up.name)}<small>${when} · ${esc(new C.H.HDate(d).renderGematriya(true))}</small></div>
-      ${ph ? `<div class="chag-side panel rows-${Math.min(up.items.length, 9)}"><h3>${tP}</h3>${rowsHtml(up.items)}</div>` : `<div class="cols two">
-        <div class="panel"><h3>${tP}</h3>${rowsHtml(up.items)}</div>
-        <div class="panel"><h3>${tZ}</h3>${(() => { const z = C.zmanimFor(data, d); return `<div class="fit list-box"><ul class="rows">${fast && up.key !== 'av9' ? `<li><span class="nm">תחילת הצום</span><span class="tm">${C.hm(z.alot)}</span></li>` : ''}<li><span class="nm">הנץ החמה</span><span class="tm">${C.hm(z.netz)}</span></li><li><span class="nm">סו"ז ק"ש גר"א</span><span class="tm">${C.hm(z.shma_gra)}</span></li><li><span class="nm">שקיעה</span><span class="tm">${C.hm(z.shkia)}</span></li><li><span class="nm">${fast ? 'סיום הצום' : 'צאת הכוכבים'}</span><span class="tm">${C.hm(z.tzeit)}</span></li></ul></div>`; })()}</div>
-      </div>`}`;
   }
 
   /* חנוכייה — נרות נדלקים מימין לשמאל, כל יום עוד נר */

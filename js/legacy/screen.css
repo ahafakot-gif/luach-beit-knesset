@@ -919,6 +919,109 @@ html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41
 .look .pqtree .leaf .lc { zoom: .46 !important; right: 30px !important; bottom: 16px !important; z-index: 1; }
 .look .pqtree .leaf .orn { display: none; }
 
+/* =====================================================================
+   לכל סוג יום מסך משלו (31.12.2026): תמונה, צבע וכותרת גדולה, כרטיסים שקטים כמו באפליקציה
+   =====================================================================  */
+/* הצבע של כל יום: a1/a2 — הפסים והכותרת הגדולה, hd — הכותרות בתוך הכרטיסים */
+.look #stage { --t-hd: var(--hd); background-color: #cdb98f; }
+.look .m-chol, .look #stage.m-chol { --a1: #2f6fc6; --a2: #17458f; --hd: #0a6b35; --t-hd: #0a6b35; }
+.look .m-shabbat, .look #stage.m-shabbat { --a1: #93284c; --a2: #5a0f2b; --hd: #7d1539; --t-hd: #7d1539; }
+.look .m-pesach, .look #stage.m-pesach { --a1: #23824f; --a2: #0f4c2d; --hd: #0a6b35; --t-hd: #0a6b35; }
+.look .m-rosh, .look #stage.m-rosh { --a1: #7a3fa8; --a2: #43206a; --hd: #5a2a86; --t-hd: #5a2a86; }
+.look .m-kippur, .look #stage.m-kippur { --a1: #5f7896; --a2: #31465f; --hd: #31465f; --t-hd: #31465f; }
+.look .m-sukkot, .look #stage.m-sukkot { --a1: #5a7d22; --a2: #33500e; --hd: #3d5f10; --t-hd: #3d5f10; }
+.look .m-simchat, .look #stage.m-simchat { --a1: #a8432a; --a2: #611f0e; --hd: #8a2f18; --t-hd: #8a2f18; }
+.look .m-shavuot, .look #stage.m-shavuot { --a1: #0f8272; --a2: #064a40; --hd: #0a5f53; --t-hd: #0a5f53; }
+.look .m-purim, .look #stage.m-purim { --a1: #9b2f8f; --a2: #561550; --hd: #7d1f73; --t-hd: #7d1f73; }
+.look .m-chanukah, .look #stage.m-chanukah { --a1: #a85a10; --a2: #5f3005; --hd: #7d4208; --t-hd: #7d4208; }
+.look .m-tubishvat, .look #stage.m-tubishvat { --a1: #4b8424; --a2: #265008; --hd: #2f6210; --t-hd: #2f6210; }
+.look .m-lagbaomer, .look #stage.m-lagbaomer { --a1: #b5501a; --a2: #6a2a08; --hd: #8a3a0e; --t-hd: #8a3a0e; }
+.look .m-atzmaut, .look #stage.m-atzmaut { --a1: #2468cf; --a2: #123f8c; --hd: #123f8c; --t-hd: #123f8c; }
+.look .m-tzom, .look #stage.m-tzom { --a1: #64676e; --a2: #33363c; --hd: #3a3d44; --t-hd: #3a3d44; }
+.look .m-rc, .look #stage.m-rc { --a1: #16788f; --a2: #0a4555; --hd: #0a5567; --t-hd: #0a5567; }
+.look #top, .look #bottom { background: linear-gradient(180deg, var(--a1), var(--a2)); }
+.look #top { border-bottom: 5px solid #c8992f; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+.look .screen { top: 16px; right: 56px; bottom: 22px; left: 56px; inset: 16px 56px 22px; }
+
+.look .v2-title { flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 76px 8px; min-width: 560px;
+  border: 4px solid #c8992f; border-radius: 26px; background: linear-gradient(180deg, var(--a1), var(--a2)); box-shadow: 0 10px 24px rgba(0,0,0,.4); color: #fff; white-space: nowrap; }
+.look .v2-title b { font-weight: 900; font-size: 92px; line-height: 1.12; text-shadow: 0 4px 0 rgba(0,0,0,.28); }
+.look .v2-title small { font-weight: 900; font-size: 52px; line-height: 1.1; color: #ffe98f; }
+
+.look .panel { border: 4px solid #c8992f; border-radius: 24px; background: linear-gradient(180deg, #fffefa, #fbf2dc); box-shadow: 0 12px 28px rgba(0,0,0,.38); padding: 14px 34px 12px; }
+.look .panel::before { display: none; }
+.look .panel h3 { color: var(--hd); border-bottom: 3px solid #e4d2a4; }
+.look .rows li { border-bottom: 2px solid #e4d2a4; }
+.look .rows li:last-child { border-bottom: 0; }
+.look .rows li.next { background: #f8dfa0; border-radius: 14px; }
+.look .rows li.next .tm { color: #b3160f; }
+.look .rows li.subh { border-bottom: 3px solid #e4d2a4; }
+.look .rows li.subh span { color: var(--hd) !important; }
+
+/* יום חול */
+.look .v2-wd { grid-template-columns: minmax(0, 1fr) 760px !important; grid-gap: 56px; --lg-gap: 56px; gap: 56px; padding: 0; margin-top: 26px; }
+.look .v2-side { display: flex; flex-direction: column; grid-gap: 34px; --lg-gap: 34px; gap: 34px; min-height: 0; }
+.look .v2-side .panel { flex: 1 1 0; justify-content: center; }
+.look .v2-next { border-color: #b3160f !important; background: linear-gradient(180deg, #fff6d9, #f8dfa0) !important; }
+.look .v2-side .l { font-weight: 900; font-size: 58px; line-height: 1.1; color: #1c1206; text-align: center; }
+.look .v2-side .r { flex: none; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; margin: -.2em 0; white-space: nowrap; font-size: 132px; }
+.look .v2-side .n { font-weight: 900; font-size: .82em; color: var(--t-nm); }
+.look .v2-side .t { font-weight: 900; font-size: 1em; color: #b3160f; direction: ltr; }
+.look .v2-side .d { flex: none; font-weight: 900; font-size: 56px; line-height: 1.5; margin: -.14em 0; color: #1c1206; text-align: center; white-space: nowrap; }
+.look .v2-les .t { color: var(--t-tm); }
+
+/* שבת וחג: התמונה משמאל, הרשימה מימין */
+.look .v2-tab { width: 1110px; height: 100%; display: flex; flex-direction: column; grid-gap: 20px; --lg-gap: 20px; gap: 20px; margin-left: auto; margin-right: 0; }
+.look .v2-tab .v2-title { align-self: stretch; }
+.look .v2-tab .v2-title b { font-size: 116px; line-height: 1.06; }
+.look .v2-tab .panel { flex: 1; min-height: 0; }
+html.look .v2-tab .list-box { font-size: 112px; }
+.look .v2-tab .rows li.subh span { font-size: .66em; }
+
+/* לוחיות השמות: קשת אבן עם נר */
+.look .iluy-tree { position: absolute; top: -6px; right: -26px; bottom: -14px; left: -26px; inset: -6px -26px -14px; height: auto; }
+.look .iluy-tree { grid-gap: 8px; --lg-gap: 8px; gap: 8px; }
+.look .tree-area.pqtree { height: 622px !important; }
+.look .pq-top { top: -6px; }
+html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { height: 186px !important; padding: 0 62px 0 22px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+.look .pqtree .leaf .lc { zoom: .42 !important; right: 50px !important; bottom: 40px !important; }
+html.look .pqtree .leaf .lf-date { letter-spacing: -.03em; font-size: 39.5px; }
+html.look .pqtree .leaf .lf-par { letter-spacing: -.02em; }
+html.look .pqtree .leaf .lt { padding-top: 6px !important; }
+.look .v2-tab .rows .tm { padding-right: 34px; }
+.look .plaque-wrap { height: 188px !important; margin-bottom: 0 !important; }
+html.look .plaque { height: 188px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+html.look .plaque .pl-body { height: 156px !important; font-size: 65px; position: relative; top: 14px; }
+html.look .plaque .pl-candle { right: 76px !important; bottom: 50px !important; }
+html.look .pqtree .leaf.pq, html.look .pqtree .leaf.pq-l, html.look .pqtree .leaf.pq-r { background-image: url(../../img/plates/keshet.svg) !important; }
+html.look .plaque { background-image: url(../../img/plates/keshet-w.svg) !important; }
+html.look .pqtree .leaf .lt { padding-top: 10px !important; } html.look .plaque .pl-body { top: 15px; }
+
+/* שכבת הרקע: מתחלפת ברכות מאחורי המסך (setBg ב-screen.js) */
+.v2-bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; opacity: 0; transition: opacity .9s ease; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.v2-bg.on { opacity: 1; }
+.look #main { z-index: 1; }
+.look .v2-title b i { font-style: normal; color: #ffe98f; margin-right: .35em; }
+/* שני שיעורים באותו יום */
+.look .v2-side.two .r { font-size: 100px; }
+.look .v2-side.two .v2-next { flex: 0 0 236px; }
+.look .v2-side.two .v2-les .d { font-size: 50px; }
+/* הכותרת של שאר המסכים — באותו סגנון */
+.look .title { flex: none; align-self: center; display: flex; align-items: baseline; justify-content: center; grid-gap: 34px; --lg-gap: 34px; gap: 34px; width: auto; padding: 2px 64px 6px !important; margin: 0 0 18px; border: 4px solid #c8992f; border-radius: 24px; background: linear-gradient(180deg, var(--a1), var(--a2)); box-shadow: 0 10px 24px rgba(0,0,0,.35); color: #fff; font-size: 72px !important; font-weight: 900; line-height: 1.14; text-shadow: 0 3px 0 rgba(0,0,0,.28); white-space: nowrap; }
+.look .title::before, .look .title::after { display: none !important; }
+.look .title small { display: inline; font-size: 50px !important; font-weight: 900; color: #ffe98f; text-shadow: none; }
+
+/* מסך גבוה (אייפד): הרקע בין הפסים, צמוד לשמאל, והכרטיס קצת צר יותר — שהתמונה תישאר גלויה */
+html.look.tall .v2-bg { top: 190px; bottom: 60px; background-position: left center; }
+html.look.tall .v2-tab { width: 1040px; }
+html.look.tall .v2-tab .list-box { font-size: 124px; }
+html.look.tall .v2-tab .panel h3 { font-size: 72px; height: 96px; }
+html.look.tall .v2-wd { margin-top: 34px; }
+html.look.tall .tree-area.pqtree { height: calc(622px + var(--ex, 0px) * .8) !important; }
+html.look.tall .pqtree .leaf.pq, html.look.tall .pqtree .leaf.pq-l, html.look.tall .pqtree .leaf.pq-r { height: calc(186px * var(--ky, 1)) !important; }
+html.look.tall .plaque-wrap, html.look.tall .plaque { height: calc(188px + var(--ex, 0px) * .12) !important; }
+html.look.tall .plaque .pl-body { height: calc(156px + var(--ex, 0px) * .12) !important; font-size: 82px; }
+
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */
 .aclock { width: 100%; }
