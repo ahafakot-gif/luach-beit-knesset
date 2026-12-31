@@ -29,8 +29,8 @@
     // העץ מקבל את רוב הגובה הנוסף (השלט התחתון נשאר בגודל של הטלוויזיה) — כך אין רווח ריק מתחת לעץ
     const ky = (616 + ex * .8) / 616;
     st.style.setProperty('--ky', ky.toFixed(4));
-    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (168 כפול ky, פחות הריפוד)
-    st.style.setProperty('--kf', Math.max(1, Math.min(1.5, (168 * ky - 18) / 158)).toFixed(4));
+    // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
+    st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
