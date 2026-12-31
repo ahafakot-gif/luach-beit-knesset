@@ -101,16 +101,15 @@
     let nx = pr.filter(p => p.at && p.at.getTime() >= now - 5 * 60000)[0], when = ended ? 'התפילה הבאה מחר' : 'התפילה הבאה';
     if (!nx) { nx = C.itemsForDate(data, 'prayers', C.addDays(C.dateOnly(d), 1)).filter(p => p.at)[0]; when = 'התפילה הבאה מחר'; }
     // שיעורים: של היום; אם אין היום — של היום הקרוב שיש בו שיעור
-    let ls = C.itemsForDate(data, 'lessons', d), lsT = 'שיעורי תורה';
+    let ls = C.itemsForDate(data, 'lessons', d), lsT = ended ? 'שיעורי ' + base.weekdayName : 'שיעורי תורה';
     if (!ls.length) for (let i = 1; i <= 7 && !ls.length; i++) {
       const nd = C.addDays(C.dateOnly(d), i);
-      if (nd.getDay() === 6) continue;
-      ls = C.itemsForDate(data, 'lessons', nd).filter(x => x.day === 'chol');
-      lsT = 'שיעור ' + (i === 1 && !ended ? 'מחר' : 'ביום ' + ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי'][nd.getDay()]);
+      ls = C.itemsForDate(data, 'lessons', nd);
+      lsT = nd.getDay() === 6 ? 'שיעורי שבת' : 'שיעור ' + (i === 1 && !ended ? 'מחר' : 'ביום ' + ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי'][nd.getDay()]);
     }
     if (ls.length === 1 && /^שיעור (ראשון|שני)$/.test(ls[0].name)) ls = [Object.assign({}, ls[0], { name: 'שיעור' })];
     ls = ls.slice(0, 2);
-    const teach = ls.map(x => x.teacher || '').filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
+    const tch = ls.map(x => x.teacher || '').filter((x, i, a) => a.indexOf(x) === i), teach = tch.length === 1 ? tch[0] : '';
     const title = ended ? (noonInfo(info.t).status.isChag ? 'מוצאי החג' : 'מוצאי שבת') : info.weekdayName;
     const ev = ended ? '' : (evNames(info)[0] || (info.t.getDay() === 5 && !info.status.holy ? 'ערב שבת קודש' : ''));
     const r = (n, t) => `<div class="r fit" data-min="40"><span class="n">${esc(n)}</span><span class="t">${C.hm(t)}</span></div>`;
