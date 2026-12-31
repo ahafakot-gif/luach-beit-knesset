@@ -1021,3 +1021,6 @@ html.look.tall .plaque-wrap, html.look.tall .plaque { height: calc(188px + var(-
 html.look.tall .plaque .pl-body { height: calc(156px + var(--ex, 0px) * .12) !important; font-size: 82px; }
 html.look.tall .pqtree .leaf .lc { bottom: 58px !important; zoom: .5 !important; }
 html.look.tall .plaque { padding: 0 120px 0 40px !important; }
+html.look.tall .pqtree .leaf.pq, html.look.tall .pqtree .leaf.pq-l, html.look.tall .pqtree .leaf.pq-r { padding: 0 70px 0 36px !important; }
+html.look.tall .pqtree .leaf .lt { padding-top: 26px !important; }
+.look .ch-info { background: linear-gradient(180deg, var(--a1), var(--a2)) !important; }

@@ -98,8 +98,9 @@
     const base = ended ? noonInfo(info.t, 1) : info;
     const d = info.status.holy ? info.status.holyDate : base.t;
     const pr = C.withFast(data, d, C.itemsForDate(data, 'prayers', d));
-    let nx = pr.filter(p => p.at && p.at.getTime() >= now - 5 * 60000)[0], when = ended ? 'התפילה הבאה מחר' : 'התפילה הבאה';
-    if (!nx) { nx = C.itemsForDate(data, 'prayers', C.addDays(C.dateOnly(d), 1)).filter(p => p.at)[0]; when = 'התפילה הבאה מחר'; }
+    const isPr = p => p.at && !/הצום|הדלקת/.test(p.name); // תחילת הצום וסיומו אינם תפילה
+    let nx = pr.filter(p => isPr(p) && p.at.getTime() >= now - 5 * 60000)[0], when = ended ? 'התפילה הבאה מחר' : 'התפילה הבאה';
+    if (!nx) { nx = C.itemsForDate(data, 'prayers', C.addDays(C.dateOnly(d), 1)).filter(isPr)[0]; when = 'התפילה הבאה מחר'; }
     // שיעורים: של היום; אם אין היום — של היום הקרוב שיש בו שיעור
     let ls = C.itemsForDate(data, 'lessons', d), lsT = ended ? 'שיעורי ' + base.weekdayName : 'שיעורי תורה';
     if (!ls.length) for (let i = 1; i <= 7 && !ls.length; i++) {
