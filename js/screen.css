@@ -1105,7 +1105,7 @@ html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 .nx .cell, .nt { width: 49.2%; height: 48.4%; }
 .nx .c1, .nt1, .nx .c3, .nt3 { right: 0; } .nx .c2, .nt2, .nx .c4, .nt4 { left: 0; }
 .nx .c1, .nt1, .nx .c2, .nt2 { top: 0; } .nx .c3, .nt3, .nx .c4, .nt4 { bottom: 0; }
-.nt { position: absolute; padding: 0 162px 0 28px; text-align: center; display: flex; flex-direction: column; justify-content: center; font-family: Heebo, Arial, sans-serif; font-weight: 900; }
+.nt { position: absolute; padding: 0 164px 0 34px; text-align: center; display: flex; flex-direction: column; justify-content: center; font-family: Heebo, Arial, sans-serif; font-weight: 900; }
 .nt > div, .nw-in > div { flex: none; white-space: nowrap; overflow: visible; }
 .nt-n { color: var(--t-nm); font-size: var(--n1, 78px); line-height: 1.12; }
 .nt-p { color: var(--t-nm); font-size: var(--n2, 52px); line-height: 1.2; }

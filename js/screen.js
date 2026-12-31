@@ -533,7 +533,7 @@
     const a = nmAll, nx = box[box.length - 1], W = nx.offsetWidth, cell = nx.querySelector('.cell'), wk = nx.querySelector('.nx-week');
     const px = (n, v) => Array.prototype.forEach.call(box, b => b.style.setProperty(n, Math.floor(v) + 'px'));
     if (cell) {
-      const w = W * .492 - 196, h = cell.offsetHeight - 34;
+      const w = W * .492 - 208, h = cell.offsetHeight - 34;
       const n = Math.min(w / widest(a.names), h / 2.6), air = Math.max(1, Math.min(1.12, h / (n * 2.75)));
       const p = Math.min(w / widest(a.pars), n * .74 * air), d = Math.min(w / widest(a.dates), n * .6 * air);
       px('--n1', n); px('--n2', p); px('--n3', d);
