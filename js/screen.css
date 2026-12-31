@@ -1172,3 +1172,5 @@ html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 .nx1 .nt { justify-content: center; } .nx1 .nt-d { font-size: calc(38px * var(--nf, 1)); }
 .nx3 .lamp { top: 14%; }
 .nx3 .lamp .ner { left: 10px; right: 10px; } .nx3 .lamp .nb { height: 235px; } .nx3 .lamp .nw { bottom: 142px; height: 28px; } .nx3 .lamp .nl { bottom: 160px; width: 112px; height: 224px; margin-left: -56px; } .nx3 .lamp .ng { bottom: 90px; width: 380px; height: 380px; margin-left: -190px; }
+.nx1 .cell .ner { width: 104px; margin-left: -52px; top: 6px; } .nx1 .cell .nl { width: 84px; margin-left: -42px; height: 54%; } .nx1 .cell .ng { width: 340px; height: 340px; margin-left: -170px; }
+.nw-in { top: 28px; bottom: 8px; } .nw-n { font-size: calc(66px * var(--nf, 1)); } .nw-l, .nw-d { font-size: 40px; }

@@ -544,7 +544,7 @@
   }
 
   /* מסך השמות, 4 שמות בכל פעם: הנרות והמסגרות עומדים במקום, רק הכיתוב מתחלף ברכות. ממשיכים מהמקום שבו עצרנו בסיבוב הקודם */
-  let nmPage = 0, nmWeek = 0;
+  let nmPage = +(params.get('p') || 0), nmWeek = 0;
   const NER = (c, k) => `<div class="ner ${c}${k ? ' k' + k : ''}"><div class="ng"></div><div class="nb"></div><div class="nw"></div><div class="nl"><div class="nf"></div><div class="nc"></div></div></div>`;
   function namesScreen(kind, list, featured, week, dateOf) {
     const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
