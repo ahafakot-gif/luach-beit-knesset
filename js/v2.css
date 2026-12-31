@@ -56,7 +56,7 @@ html.v2.look .pqtree .leaf .lt { padding-top: 6px !important; }
 .v2 .v2-tab .rows .tm { padding-right: 34px; }
 .v2.look .plaque-wrap { height: 188px !important; margin-bottom: 0 !important; }
 html.v2.look .plaque { height: 188px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
-html.v2.look .plaque .pl-body { height: 156px !important; font-size: 66px; padding-top: 24px; }
+html.v2.look .plaque .pl-body { height: 156px !important; font-size: 68px; position: relative; top: 9px; }
 html.v2.look .plaque .pl-candle { right: 76px !important; bottom: 50px !important; }
 html.v2.look.pl-keshet .pqtree .leaf.pq, html.v2.look.pl-keshet .pqtree .leaf.pq-l, html.v2.look.pl-keshet .pqtree .leaf.pq-r { background-image: url(../img/plates/keshet.svg) !important; }
 html.v2.look.pl-keshet .plaque { background-image: url(../img/plates/keshet-w.svg) !important; }
@@ -64,6 +64,6 @@ html.v2.look.pl-megila .pqtree .leaf.pq, html.v2.look.pl-megila .pqtree .leaf.pq
 html.v2.look.pl-megila .plaque { background-image: url(../img/plates/megila-w.svg) !important; }
 html.v2.look.pl-gilufim .pqtree .leaf.pq, html.v2.look.pl-gilufim .pqtree .leaf.pq-l, html.v2.look.pl-gilufim .pqtree .leaf.pq-r { background-image: url(../img/plates/gilufim.svg) !important; }
 html.v2.look.pl-gilufim .plaque { background-image: url(../img/plates/gilufim-w.svg) !important; }
-html.v2.look.pl-keshet .pqtree .leaf .lt { padding-top: 10px !important; } html.v2.look.pl-keshet .plaque .pl-body { padding-top: 22px; }
-html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 80px 0 30px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 74px !important; }
+html.v2.look.pl-keshet .pqtree .leaf .lt { padding-top: 10px !important; } html.v2.look.pl-keshet .plaque .pl-body { top: 13px; }
+html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 62px 0 32px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 74px !important; }
 html.v2.look.pl-megila .plaque .pl-candle { right: 112px !important; }
