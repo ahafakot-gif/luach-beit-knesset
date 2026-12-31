@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240"><defs><radialGradient id="a" cx=".5" cy=".74" r=".72"><stop offset="0" stop-color="#fffbe0"/><stop offset=".28" stop-color="#ffe46a"/><stop offset=".58" stop-color="#ffb01f"/><stop offset=".85" stop-color="#ff7a08"/><stop offset="1" stop-color="#ee5200"/></radialGradient></defs>
+<path d="M60 4C66 54 108 96 108 154C108 204 86 234 60 234C34 234 12 204 12 154C12 96 54 54 60 4Z" fill="url(#a)"/></svg>

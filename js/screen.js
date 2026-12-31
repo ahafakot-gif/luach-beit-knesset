@@ -31,6 +31,7 @@
     st.style.setProperty('--ky', ky.toFixed(4));
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
     st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
+    st.style.setProperty('--nf', (1 + Math.min(ex, 360) / 360 * .3).toFixed(4)); // מסך השמות: הכתב גדל עם הגובה
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -516,6 +517,7 @@
     const dateOf = e => { try { let t = new C.H.HDate(+e.hday, +e.hmonth, +e.hyear).renderGematriya(true); if (e.noYear) t = t.replace(/ [^ ]+$/, ''); return 'נלב"ע ' + t; } catch (er) { return ''; } };
     const leafText = e => { if (!e) return ''; const ben = e.gender === 'f' ? 'בת' : 'בן';
       return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
+    if (params.get('nm')) return namesScreen(+params.get('nm'), leavesList, featured, week, dateOf);
     // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
     const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
       `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
@@ -539,6 +541,29 @@
         <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${layer(leavesHtml(pages[0] || []))}</div></div>
         <div class="plaque-wrap">${layer(plaqueHtml(featured[0]))}</div>
       </div>`;
+  }
+
+  /* מסך השמות, 4 שמות בכל פעם: הנרות והמסגרות עומדים במקום, רק הכיתוב מתחלף ברכות. ממשיכים מהמקום שבו עצרנו בסיבוב הקודם */
+  let nmPage = 0, nmWeek = 0;
+  const NER = (c, k) => `<div class="ner ${c}${k ? ' k' + k : ''}"><div class="ng"></div><div class="nb"></div><div class="nw"></div><div class="nl"><div class="nf"></div><div class="nc"></div></div></div>`;
+  function namesScreen(kind, list, featured, week, dateOf) {
+    const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
+    const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * 4 + i) % n]);
+    const txt = (e, i) => { const nm = (e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''); return `<div class="nt nt${i + 1}"><div class="nt-n fit${nm.length > 10 ? ' lng' : ''}" data-min="44">${esc(nm)}</div>${e.parent ? `<div class="nt-p fit" data-min="36">${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="nt-d">${esc(dateOf(e))}</div></div>`; };
+    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n fit" data-min="44">${esc(C.iluyLine(e))}</div><div class="nw-d fit" data-min="34">${esc(dateOf(e))}${e.donor ? ` · נתרם ע"י ${esc(e.donor)}` : ''}</div></div>`;
+    const frames = kind === 1 ? '<div class="fr big"></div>' + [1, 2, 3, 4].map(i => `<div class="cell c${i}">${NER('wax', i)}</div>`).join('')
+      : kind === 2 ? [1, 2, 3, 4].map(i => `<div class="cell c${i}"><div class="fr"></div><div class="niche">${NER('wax', i)}</div></div>`).join('')
+      : `<div class="book"></div><div class="lamp la">${NER('kos', 1)}</div><div class="lamp lb">${NER('kos', 3)}</div>`;
+    const cur = sel => document.querySelector('.sw:not(.sw-out) ' + sel);
+    subTimer = setInterval(() => {
+      if (total > 1) { nmPage = (nmPage + 1) % total; const b = cur('.nx-names'); if (b) wipe(b, pageAt(nmPage).map(txt).join(''), '', true); }
+      if (featured.length > 1 && nmPage % 2 === 0) setTimeout(() => { nmWeek = (nmWeek + 1) % featured.length; const b = cur('.nx-wk'), t = cur('.nx-tab'); if (b) wipe(b, wk(featured[nmWeek]), '', true); if (t) t.style.opacity = week.includes(featured[nmWeek]) ? 1 : 0; }, 2500);
+    }, 5000);
+    if (nmPage >= total) nmPage = 0; if (nmWeek >= featured.length) nmWeek = 0;
+    const f = featured[nmWeek];
+    return `<div class="nx nx${kind}"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div>
+      <div class="nx-area">${frames}<div class="nx-names">${layer(pageAt(nmPage).map(txt).join(''))}</div></div>
+      ${f ? `<div class="nx-week"><div class="fr"></div>${NER('wax', 5)}<div class="nx-tab" style="opacity:${week.includes(f) ? 1 : 0}">אזכרת השבוע</div><div class="nx-wk">${layer(wk(f))}</div></div>` : ''}</div>`;
   }
 
   function screenZmanim(info) {
