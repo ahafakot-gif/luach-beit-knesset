@@ -89,8 +89,8 @@
     const day = sh.satItems.filter(p => !after(p)).map(p => ({ at: p.at, h: row(p.name, p.desc, p.at) }))
       .concat(sh.satLessons.map(p => ({ at: p.at, h: row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) }))).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
     const end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
-    const out = sh.satItems.filter(after).map(p => ({ at: p.at, h: row(p.name, '', p.at) })).concat([{ at: end, h: hi('צאת השבת', end) }, { at: sh.rt, h: row('רבנו תם', '', sh.rt) }]).sort((x, y) => x.at - y.at).map(x => x.h);
-    const parts = { 1: ['ערב שבת', [hi('הדלקת נרות', sh.candle)].concat(sh.friItems.map(p => row(p.name, '', p.at)))], 2: ['יום השבת', day], 3: ['מוצאי שבת', out] };
+    const out = [{ at: end - 60000, h: hi('צאת השבת', end) }].concat(sh.satItems.filter(after).map(p => ({ at: p.at, h: row(p.name, '', p.at) })), [{ at: sh.rt, h: row('רבנו תם', '', sh.rt) }]).sort((x, y) => x.at - y.at).map(x => x.h);
+    const parts = { 1: ['ערב שבת', [{ at: sh.candle, h: hi('הדלקת נרות', sh.candle) }].concat(sh.friItems.map(p => ({ at: p.at, h: row(p.name, '', p.at) }))).sort((x, y) => x.at - y.at).map(x => x.h)], 2: ['יום השבת', day], 3: ['מוצאי שבת', out] };
     const part = parts[params.get('part')] || parts[1];
     return `<div class="v2-tab shab-day">${v2Title('שבת קודש', [sh.parasha].concat(sh.special).filter(Boolean).join(' · '))}
       <div class="panel"><h3>${part[0]}</h3><div class="fit list-box" data-min="40"><ul class="rows">${part[1].join('')}</ul></div></div></div>`;
