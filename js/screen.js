@@ -46,7 +46,7 @@
   const V2 = params.get('v2');
   if (V2) {
     document.documentElement.classList.add('v2');
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/v2.css'; document.head.appendChild(l);
+    document.documentElement.classList.add('pl-' + (params.get('pl') || 'keshet'));
   }
   // הרקע לפי שעת היום: בוקר, יום, ערב, לילה (בלי שמש, ירח וכוכבים — רק צבע השמיים והאור)
   function regaOf(info) {
@@ -74,8 +74,8 @@
     return v2Title(info.weekdayName) + `<div class="cols pray-even v2-wd">
       <div class="panel"><h3>תפילות היום</h3>${rowsHtml(pr)}</div>
       <div class="v2-side">
-        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div><div class="r"><span class="n">${esc(nx.name)}</span><span class="t">${C.hm(nx.at)}</span></div>${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
-        ${ls.length ? `<div class="panel v2-les"><h3>שיעורי תורה</h3><div class="r"><span class="n">${esc(ls[0].name)}</span><span class="t">${C.hm(ls[0].at)}</span></div><div class="d">${esc(ls[0].teacher || '')}</div></div>` : ''}
+        ${nx ? `<div class="panel v2-next"><div class="l">${when}</div><div class="r fit" data-min="50"><span class="n">${esc(nx.name)}</span><span class="t">${C.hm(nx.at)}</span></div>${nx.desc ? `<div class="d">${esc(nx.desc)}</div>` : ''}</div>` : ''}
+        ${ls.length ? `<div class="panel v2-les"><h3>שיעורי תורה</h3><div class="r fit" data-min="50"><span class="n">${esc(ls[0].name)}</span><span class="t">${C.hm(ls[0].at)}</span></div><div class="d fit" data-min="30">${esc(ls[0].teacher || '')}</div></div>` : ''}
       </div></div>`;
   }
   // שבת: שולחן שבת בצד, ורשימה אחת גדולה. שני חצאים שמתחלפים (part=2 — אחר הצהריים ומוצאי שבת)
@@ -95,7 +95,7 @@
   }
   // חג: לכל חג שולחן ותמונה משלו
   function v2Chag(info) {
-    setMode('pesach', 'pesach');
+    setMode('pesach', params.get('pic') || 'pesach');
     const d = info.status.holyDate, items = C.itemsForDate(data, 'prayers', d);
     const z = C.zmanimFor(data, d), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
     return `<div class="v2-tab shab-day">${v2Title('חג הפסח', 'חג כשר ושמח')}
@@ -316,7 +316,7 @@
     renderHeader(info);
     const main = $('main');
     let html = '';
-    if (V2 && sc.type === 'iluy') { setMode('iluy', ''); document.documentElement.classList.add('pl-' + (params.get('pl') || 'keshet')); }
+    if (V2 && sc.type === 'iluy') setMode('iluy', '');
     switch (V2 && sc.type !== 'iluy' ? 'v2' + sc.type : sc.type) {
       case 'v2prayers': html = v2Weekday(info); break;
       case 'v2shabbat': html = info.status.isChag ? v2Chag(info) : v2Shabbat(info); break;
@@ -392,7 +392,7 @@
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
   // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
-  const LEAVES = [72, 250, 428].reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
+  const LEAVES = (V2 ? [60, 250, 440] : [72, 250, 428]).reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
