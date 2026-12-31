@@ -820,7 +820,7 @@ html.tall .pray-even > .panel:last-child .rows .nm small { font-size: .72em; }
    אותיות לקריאה מרחוק (30.12): אותו רקע, אותן מסגרות — רק האותיות כהות, עבות וגדולות
    שמות ושעות בכחול בהיר, כותרות בירוק, הערות קטנות בכהה, תאריכים והשעה הקרובה באדום
    ===================================================================== */
-.look { --t-nm: #0d50dc; --t-tm: #0d50dc; --t-nt: #1c1206; --t-hd: #0a6b35; --t-dt: #7d0a0a; }
+.look { --t-nm: #0b43b4; --t-tm: #0b43b4; --t-nt: #1c1206; --t-hd: #0a6b35; --t-dt: #7d0a0a; }
 .look { --ink: var(--t-nm); --blue: var(--t-tm); --blue2: var(--t-nm); --brown: var(--t-nt); --red: #a00c0c; }
 .look .panel { padding: 18px 34px; }
 .look .panel h3 { color: var(--t-hd); font-family: Heebo, Arial, sans-serif; font-size: 66px; line-height: 1.1; margin-bottom: 2px; }
@@ -939,7 +939,8 @@ html.look .pqtree .lf-date, html.look.tall .pqtree .lf-date { font-size: calc(41
 .look .m-atzmaut, .look #stage.m-atzmaut { --a1: #2468cf; --a2: #123f8c; --hd: #123f8c; --t-hd: #123f8c; }
 .look .m-tzom, .look #stage.m-tzom { --a1: #64676e; --a2: #33363c; --hd: #3a3d44; --t-hd: #3a3d44; }
 .look .m-rc, .look #stage.m-rc { --a1: #16788f; --a2: #0a4555; --hd: #0a5567; --t-hd: #0a5567; }
-.look #top, .look #bottom { background: linear-gradient(180deg, var(--a1), var(--a2)); }
+/* הפס העליון עם השעון והפס התחתון — תמיד אותו כחול. רק האמצע מחליף צבע (31.12.2026) */
+.look #top, .look #bottom { background: linear-gradient(180deg, #2f6fc6, #17458f); }
 .look #top { border-bottom: 5px solid #c8992f; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
 .look .screen { top: 16px; right: 56px; bottom: 22px; left: 56px; inset: 16px 56px 22px; }
 
@@ -1039,6 +1040,34 @@ html.look.tall .pqtree .leaf .lt { padding-top: 26px !important; }
 .look .v2-side .panel { justify-content: flex-start; }
 .look .v2-side .bd { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
 .look .v2-side .r, .look .v2-side .d { width: 100%; }
+
+/* כרטיס "נתרם לעילוי נשמת": השורות לא נמעכות זו על זו. בספארי ישן שורה בתוך פלקס מתכווצת מתחת לגובה האותיות, והטקסט עולה על השכן */
+.look .msg-body > * { flex: none; width: 100%; }
+.look .msg-body .ml-lead, .look .msg-body .ml-date, .look .msg-body .ml-tnzvh, .look .msg-body .ml-fam, .look .msg-body .ml-plain { line-height: 1.24; white-space: nowrap; }
+.look .msg-body .ml-name { line-height: 1.16; white-space: nowrap; }
+
+/* שבת: ערב שבת, יום השבת ומוצאי שבת יחד על כל רוחב המסך, התמונה רק ברקע מאחור (31.12.2026) */
+.look .v2-shab { height: 100%; display: flex; flex-direction: column; grid-gap: 18px; --lg-gap: 18px; gap: 18px; }
+.look .v2-shab .v2-title { flex-direction: row; align-items: baseline; grid-gap: 34px; --lg-gap: 34px; gap: 34px; padding: 0 60px 6px; }
+.look .v2-shab .v2-title b { font-size: 84px; line-height: 1.12; }
+.look .v2-shab .v2-title small { font-size: 56px; }
+.look .v2-pair { flex: 1; min-height: 0; padding: 0; grid-gap: 26px; --lg-gap: 26px; gap: 26px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.look .v2-pair.today { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.look .v2-stack { display: flex; flex-direction: column; grid-gap: 20px; --lg-gap: 20px; gap: 20px; min-height: 0; }
+.look .v2-stack .panel { flex: 1 1 0; min-height: 0; }
+.look .v2-pair .panel { padding: 14px 26px 10px; }
+.look .v2-pair .panel h3 { margin: -14px -26px 6px; }
+html.look .v2-pair .list-box, html.look.tall .v2-pair .list-box { font-size: 104px; }
+.look .v2-pair .rows .tm { padding-right: 20px; }
+.look .v2-pair .rows .nm em.inl { font-size: .6em; }
+html.look.tall .v2-pair .panel h3 { font-size: 72px; height: 92px; }
+html.look.tall .v2-shab .v2-title { flex-direction: column; align-items: center; grid-gap: 0; --lg-gap: 0; gap: 0; align-self: stretch; }
+html.look.tall .v2-shab .v2-title b { font-size: 104px; line-height: 1.06; }
+
+/* מעבר בין מסכים: הישן נעלם קודם, ורק אז החדש מופיע — הכיתוב של שני מסכים אף פעם לא נראה זה על זה */
+.look .screen.leaving { animation: scrOut .4s ease both; }
+.look .screen.entering { animation: scrIn .6s ease .4s both; }
+
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */

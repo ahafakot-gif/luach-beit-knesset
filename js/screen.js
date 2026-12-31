@@ -166,8 +166,9 @@
       .concat(sh.satLessons.map(p => ({ at: p.at, h: v2Row(p.name, (p.teacher || '').length <= 14 ? p.teacher : '', p.at) })));
     const out = [{ at: new Date(end.getTime() - 60000), h: v2Row('צאת השבת', '', end, true) }, { at: sh.rt, h: v2Row('רבנו תם', '', sh.rt) }]
       .concat(sh.satItems.filter(after).map(p => ({ at: p.at, h: v2Row(p.name, '', p.at) })));
-    let parts = chunk('יום השבת', srt(day), 7).concat([{ h: 'מוצאי שבת', rows: srt(out) }]);
-    if (!info.status.holy) parts = [{ h: 'ערב שבת', rows: srt(fri) }].concat(parts);
+    // הכול יחד על מסך אחד, בלי להתחלף: מימין ערב שבת ומתחתיו מוצאי שבת, משמאל יום השבת. בשבת עצמה בלי ערב שבת (31.12.2026)
+    const cards = (info.status.holy ? [] : [{ h: 'ערב שבת', rows: srt(fri) }]).concat([{ h: 'מוצאי שבת', rows: srt(out) }]);
+    const parts = [{ side: cards, main: { h: 'יום השבת', rows: srt(day) } }];
     const satEv = sh.parasha ? [] : evNames(noonInfo(sh.sat)).slice(0, 1);
     const near = info.status.holy || (info.t.getDay() === 5);
     return { mode: 'shabbat', pic: 'shabbat', title: near ? 'שבת קודש' : 'שבת הקרובה', sub: [sh.parasha].concat(satEv, sh.special).filter(Boolean).join(' · '), parts };
@@ -177,6 +178,11 @@
     setBg(s.pic || regaOf(info));
     $('stage').className = 'm-' + s.mode; // לכל מסך צבע אחד: גם השורה העליונה והתחתונה
     const p = s.parts[(+i || 0) % s.parts.length];
+    if (p.main) {
+      const card = c => `<div class="panel" style="flex-grow:${c.rows.length + 1}"><h3>${esc(c.h)}</h3><div class="fit list-box" data-min="40"><ul class="rows">${c.rows.join('')}</ul></div></div>`;
+      const right = info.status.holy ? card(p.main) : `<div class="v2-stack">${p.side.map(card).join('')}</div>`, left = info.status.holy ? card(p.side[0]) : card(p.main);
+      return `<div class="v2-shab shab-day m-${s.mode}">${v2Title(s.title, s.sub)}<div class="cols v2-pair${info.status.holy ? ' today' : ''}">${right}${left}</div></div>`;
+    }
     return `<div class="v2-tab shab-day m-${s.mode}">${v2Title(s.title, s.sub)}
       <div class="panel"><h3>${esc(p.h)}</h3><div class="fit list-box" data-min="40"><ul class="rows">${p.rows.join('')}</ul></div></div></div>`;
   }
@@ -358,6 +364,7 @@
       if (!hasContent(sc.type, info)) return;
       // שבת וחג: כל חלק של הרשימה הוא מסך בתור
       const n = SIDE.includes(sc.type) ? (v2Side(info, sc.type) || { parts: [1] }).parts.length : 1;
+      if (sc.type === 'shabbat' && n === 1) { list.push(Object.assign({}, sc, { seconds: Math.max(30, +sc.seconds || 0) })); return; } // הרבה שורות על מסך אחד — יותר זמן לקרוא
       for (let i = 0; i < n; i++) list.push(n > 1 ? Object.assign({}, sc, { part: i, seconds: Math.max(8, Math.round((+sc.seconds || 20) / 2)) }) : sc);
     });
     if (!list.length) list.push({ type: "clock", seconds: 30 });
