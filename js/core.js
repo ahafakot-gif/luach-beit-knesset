@@ -404,6 +404,12 @@
     const tomorrowBase = tomorrowTypes.find(t => all.some(p => p.day === t && p.erev));
     const erevChosen = tomorrowBase ? erevItems.filter(p => p.day === tomorrowBase) : [];
     chosen = chosen.filter(p => !p.weekdays || !p.weekdays.length || p.weekdays.includes(wd));
+    // חג שנכנס ישר לשבת או ליום טוב נוסף — עוד לא יצא, ולכן אין "ערבית צאת החג"
+    if (base !== 'shabbat') {
+      const nx = addDays(d0, 1);
+      const nextHoly = nx.getDay() === 6 || (HebrewCalendar.getHolidaysOnDate(new HDate(nx), !!data.settings.il) || []).some(e => e.getFlags() & flags.CHAG);
+      if (nextHoly) chosen = chosen.filter(p => p.base !== 'havdalah');
+    }
     const zm = zmanimFor(data, d0);
     let res = chosen.map(p => Object.assign({}, p, { at: resolveTime(p, data, d0, zm) }));
     if (erevChosen.length) {

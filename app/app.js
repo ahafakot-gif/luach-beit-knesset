@@ -109,7 +109,7 @@
       // במוצאי שבת — כבר השבת הבאה
       if (t > end) { t = C.addDays(C.dateOnly(t), 1); s = C.shabbatInfo(data, t); end = rtMode ? s.rt : s.havdalah; }
       var haf = C.haftaraFor(data, t);
-      var late = function (p) { return p.at && (p.at >= end - 6e4 || /מוצ/.test(p.name)); }; // ערבית מוצ"ש מעוגלת לפעמים דקה-שתיים לפני הצאת
+      var late = function (p) { return p.at && (p.at >= end - 6e4 || /מוצ|צאת/.test(p.name)); }; // ערבית מוצ"ש מעוגלת לפעמים דקה-שתיים לפני הצאת
       var teach = function (p) { return (p.teacher || '').length <= 14 ? p.teacher : ''; };
       var day = s.satItems.filter(function (p) { return !late(p); }).map(function (p) { return { at: p.at, h: row(p.name, p.at, p.desc) }; })
         .concat(s.satLessons.map(function (p) { return { at: p.at, h: row(p.name, p.at, teach(p), teach(p) ? '' : p.teacher) }; })).sort(function (a, b) { return a.at - b.at; });

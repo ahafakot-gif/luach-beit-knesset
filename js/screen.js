@@ -130,6 +130,7 @@
     return out;
   };
   const v2Row = (n, sb, t, hi) => `<li${hi ? ' class="next"' : ''}><span class="nm">${esc(n)}${sb ? ` <em class="inl">${esc(sb)}</em>` : ''}</span><span class="tm">${C.hm(t)}</span></li>`;
+  const srtH = L => L.sort((x, y) => (x.at ? x.at.getTime() : 0) - (y.at ? y.at.getTime() : 0)).map(x => x.h);
   function v2Side(info, type) {
     if (type === 'holiday') {
       const up = C.upcomingHoliday(data, info.t); if (!up) return null;
@@ -147,13 +148,17 @@
       let last = d;
       for (let i = 1; i < 4; i++) { const n = noonInfo(d, i); if (n.status.holy) last = C.dateOnly(n.t); else break; }
       const z = C.zmanimFor(data, last), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
-      const rows = rowsList(C.itemsForDate(data, 'prayers', d)).concat([v2Row('צאת החג', '', end)]);
+      // שורת "צאת החג" רק ביום שבו החג באמת יוצא, ולפי סדר השעות
+      const its = C.itemsForDate(data, 'prayers', d), cut = end.getTime() - 60000;
+      const rows = +last === +C.dateOnly(d)
+        ? srtH(its.map(p => ({ at: p.at, h: rowsList([p])[0] })).concat([{ at: new Date(cut), h: v2Row('צאת החג', '', end) }]))
+        : rowsList(its);
       return { mode: m, pic: MODE_PIC[m], title: info.keys.includes('pesach7') ? 'שביעי של פסח' : nm[0], sub: info.status.isShabbat ? 'שבת קודש · ' + nm[1] : nm[1], parts: chunk(m === 'kippur' ? 'תפילות היום' : 'תפילות החג', rows, 7) };
     }
     // שבת: שלושה חלקים, לכל אחד כותרת אחת — ערב שבת, יום השבת, מוצאי שבת. בשבת עצמה בלי ערב שבת
     const sh = C.shabbatInfo(data, info.t), hav = sh.havdalah, end = data.settings.havdalahMode === 'rt' ? sh.rt : hav;
     const srt = L => L.sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => x.h);
-    const after = p => p.at && hav && (p.at >= hav - 60000 || /מוצ/.test(p.name));
+    const after = p => p.at && hav && (p.at >= hav - 60000 || /מוצ|צאת/.test(p.name));
     const fri = [{ at: sh.candle, h: v2Row('הדלקת נרות', '', sh.candle, true) }];
     try { if (C.chanukahCandles(data, new Date(sh.candle.getTime() - 60000))) { const ct = new Date(sh.candle.getTime() - (+data.settings.chanukahFriMinutes || 10) * 60000); fri.push({ at: ct, h: v2Row('הדלקת נרות חנוכה', '', ct, true) }); } } catch (e) { }
     sh.friItems.forEach(p => fri.push({ at: p.at, h: v2Row(p.name, '', p.at) }));
