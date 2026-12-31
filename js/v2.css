@@ -18,7 +18,7 @@
 .v2 .panel h3 { color: var(--hd); border-bottom: 3px solid #e4d2a4; }
 .v2 .rows li { border-bottom: 2px solid #e4d2a4; }
 .v2 .rows li:last-child { border-bottom: 0; }
-.v2 .rows li.next { background: #f8dfa0; border-radius: 16px; margin: 0 -14px; padding-left: 14px !important; padding-right: 14px !important; }
+.v2 .rows li.next { background: #f8dfa0; border-radius: 14px; }
 .v2 .rows li.next .tm { color: #b3160f; }
 .v2 .rows li.subh { border-bottom: 3px solid #e4d2a4; }
 .v2 .rows li.subh span { color: var(--hd) !important; }
@@ -29,10 +29,10 @@
 .v2 .v2-side .panel { flex: 1 1 0; justify-content: center; }
 .v2 .v2-next { border-color: #b3160f !important; background: linear-gradient(180deg, #fff6d9, #f8dfa0) !important; }
 .v2 .v2-side .l { font-weight: 900; font-size: 58px; line-height: 1.1; color: #1c1206; text-align: center; }
-.v2 .v2-side .r { flex: none; display: flex; justify-content: space-between; align-items: center; line-height: 1.05; white-space: nowrap; font-size: 132px; overflow: visible; }
+.v2 .v2-side .r { flex: none; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; margin: -.2em 0; white-space: nowrap; font-size: 132px; }
 .v2 .v2-side .n { font-weight: 900; font-size: .82em; color: var(--t-nm); }
 .v2 .v2-side .t { font-weight: 900; font-size: 1em; color: #b3160f; direction: ltr; }
-.v2 .v2-side .d { flex: none; font-weight: 900; font-size: 56px; line-height: 1.12; color: #1c1206; text-align: center; white-space: nowrap; }
+.v2 .v2-side .d { flex: none; font-weight: 900; font-size: 56px; line-height: 1.5; margin: -.14em 0; color: #1c1206; text-align: center; white-space: nowrap; }
 .v2 .v2-les .t { color: var(--t-tm); }
 
 /* שבת וחג: התמונה משמאל, הרשימה מימין */
@@ -40,18 +40,20 @@
 .v2 .v2-tab .v2-title { align-self: stretch; }
 .v2 .v2-tab .v2-title b { font-size: 116px; line-height: 1.06; }
 .v2 .v2-tab .panel { flex: 1; min-height: 0; }
-.v2 .v2-tab .list-box { font-size: 112px !important; }
+html.v2.look .v2-tab .list-box { font-size: 112px; }
 .v2 .v2-tab .rows li.subh span { font-size: .66em; }
 
 /* לוחיות השמות: שלוש צורות */
-.v2.look .tree-area.pqtree { height: 636px !important; }
-.v2.look .pq-top { top: -4px; }
-html.v2.look .pqtree .leaf.pq, html.v2.look .pqtree .leaf.pq-l, html.v2.look .pqtree .leaf.pq-r { height: 186px !important; padding: 0 72px 0 22px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
-.v2.look .pqtree .leaf .lc { right: 28px !important; bottom: 18px !important; }
-.v2.look .plaque-wrap { height: 180px !important; margin-bottom: 0 !important; }
-html.v2.look .plaque { height: 180px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
-html.v2.look .plaque .pl-body { height: 150px !important; font-size: 72px; }
-html.v2.look .plaque .pl-candle { right: 58px !important; bottom: 18px !important; }
+.v2 #stage.m-iluy .screen { inset: 10px 44px 8px; }
+.v2.look .iluy-tree { gap: 8px; }
+.v2.look .tree-area.pqtree { height: 602px !important; }
+.v2.look .pq-top { top: -6px; }
+html.v2.look .pqtree .leaf.pq, html.v2.look .pqtree .leaf.pq-l, html.v2.look .pqtree .leaf.pq-r { height: 178px !important; padding: 0 72px 0 22px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+.v2.look .pqtree .leaf .lc { right: 58px !important; bottom: 42px !important; }
+.v2.look .plaque-wrap { height: 184px !important; margin-bottom: 0 !important; }
+html.v2.look .plaque { height: 184px !important; padding: 0 120px 0 40px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+html.v2.look .plaque .pl-body { height: 156px !important; font-size: 68px; }
+html.v2.look .plaque .pl-candle { right: 76px !important; bottom: 50px !important; }
 html.v2.look.pl-keshet .pqtree .leaf.pq, html.v2.look.pl-keshet .pqtree .leaf.pq-l, html.v2.look.pl-keshet .pqtree .leaf.pq-r { background-image: url(../img/plates/keshet.svg) !important; }
 html.v2.look.pl-keshet .plaque { background-image: url(../img/plates/keshet-w.svg) !important; }
 html.v2.look.pl-megila .pqtree .leaf.pq, html.v2.look.pl-megila .pqtree .leaf.pq-l, html.v2.look.pl-megila .pqtree .leaf.pq-r { background-image: url(../img/plates/megila.svg) !important; }
@@ -59,5 +61,5 @@ html.v2.look.pl-megila .plaque { background-image: url(../img/plates/megila-w.sv
 html.v2.look.pl-gilufim .pqtree .leaf.pq, html.v2.look.pl-gilufim .pqtree .leaf.pq-l, html.v2.look.pl-gilufim .pqtree .leaf.pq-r { background-image: url(../img/plates/gilufim.svg) !important; }
 html.v2.look.pl-gilufim .plaque { background-image: url(../img/plates/gilufim-w.svg) !important; }
 html.v2.look.pl-keshet .pqtree .leaf .lt { padding-top: 10px !important; } html.v2.look.pl-keshet .plaque .pl-body { padding-top: 10px; }
-html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 80px 0 30px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 37px !important; }
-html.v2.look.pl-megila .plaque .pl-candle { right: 72px !important; }
+html.v2.look.pl-megila .pqtree .leaf.pq { padding: 0 80px 0 30px !important; } html.v2.look.pl-megila .pqtree .leaf .lc { right: 80px !important; }
+html.v2.look.pl-megila .plaque .pl-candle { right: 112px !important; }

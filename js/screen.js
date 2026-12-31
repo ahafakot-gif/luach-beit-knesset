@@ -97,9 +97,8 @@
   function v2Chag(info) {
     setMode('pesach', params.get('pic') || 'pesach');
     const d = info.status.holyDate, items = C.itemsForDate(data, 'prayers', d);
-    const z = C.zmanimFor(data, d), end = data.settings.havdalahMode === 'rt' ? z.rt : z.havdalah;
     return `<div class="v2-tab shab-day">${v2Title('חג הפסח', 'חג כשר ושמח')}
-      <div class="panel"><h3>תפילות החג</h3><div class="fit list-box" data-min="40"><ul class="rows">${items.map(p => `<li><span class="nm">${esc(p.name)}${p.desc ? ` <em class="inl">${esc(p.desc)}</em>` : ''}</span><span class="tm">${C.hm(p.at)}</span></li>`).join('')}<li class="next"><span class="nm">צאת החג</span><span class="tm">${C.hm(end)}</span></li></ul></div></div></div>`;
+      <div class="panel"><h3>תפילות החג</h3><div class="fit list-box" data-min="40"><ul class="rows">${items.map(p => `<li><span class="nm">${esc(p.name)}${p.desc ? ` <em class="inl">${esc(p.desc)}</em>` : ''}</span><span class="tm">${C.hm(p.at)}</span></li>`).join('')}</ul></div></div></div>`;
   }
 
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
@@ -392,7 +391,7 @@
 
   /* עץ הזיכרון: עלים עם שמות + לוח תחתון לאזכרות השבוע */
   // 12 לוחיות גדולות בלי עץ: 3 שורות של 4, מימין לשמאל (right, top, width)
-  const LEAVES = (V2 ? [60, 250, 440] : [72, 250, 428]).reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
+  const LEAVES = (V2 ? [56, 238, 420] : [72, 250, 428]).reduce((L, y) => L.concat([0, 462, 924, 1386].map((x, i) => [x, y, 446, i < 2 ? 'r' : 'l'])), []);
   function treeSvg(used) {
     const W = 1832, H = 440, tx = W / 2, top = 300;
     const L = 'url(#bark)';
