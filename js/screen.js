@@ -709,7 +709,8 @@ wipe(w, `<div class="yz-wrap">${card(week[i])}</div>`);
       }, each);
     }
     const dots = week.length > 1 ? `<div class="yz-count">${week.length} אזכרות השבוע</div>` : '';
-    return `<div class="title">אזכרות השבוע<small>תהא נשמתם צרורה בצרור החיים</small></div>
+    // "תהא נשמתם" עומדת לבד למעלה, בדיוק באותו מקום כמו במסך השמות; "אזכרות השבוע" בלוחית משלה מתחתיה (31.12.2026)
+    return `<div class="pq-top yz-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="title yz-ttl">אזכרות השבוע</div>
       <div class="yz-host sw-host">${layer(`<div class="yz-wrap">${card(week[0])}</div>`)}</div>`;
   }
 
