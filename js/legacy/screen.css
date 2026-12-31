@@ -1065,8 +1065,8 @@ html.look.tall .v2-shab .v2-title { flex-direction: column; align-items: center;
 html.look.tall .v2-shab .v2-title b { font-size: 104px; line-height: 1.06; }
 
 /* מעבר בין מסכים: הישן נעלם קודם, ורק אז החדש מופיע — הכיתוב של שני מסכים אף פעם לא נראה זה על זה */
-.look .screen.leaving { animation: scrOut .4s ease both; }
-.look .screen.entering { animation: scrIn .6s ease .4s both; }
+.look .screen.leaving { animation: scrOut .35s ease both; }
+.look .screen.entering { animation: scrIn .5s ease .35s both; }
 
 /* מסך השמות: "תהא נשמתם" לבד למעלה, רחוק מהפס; "אזכרת השבוע" בלוחית קטנה משלה מעל השלט התחתון (31.12.2026) */
 .look .pq-top { top: 10px; height: 54px; line-height: 1; }
