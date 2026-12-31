@@ -174,10 +174,10 @@
     const z = new Zmanim(gloc, d0, true);
     const shkia = z.sunset();
     // שיטת "אור החיים" (כמו בלוח ניסן): צאת הכוכבים = 13.5 דקות זמניות אחרי השקיעה,
-    // צאת שבת = 7.083° מתחת לאופק, ר"ת = 72 דקות זמניות
+    // צאת שבת וחג = שקיעה + 31.15 דקות (נבדק מול 63 עמודים מודפסים של הלוח, עמודת ת"א: הפרש עד דקה), ר"ת = 72 דקות זמניות
     const zmanit = (shkia - z.sunrise()) / 720; // דקה זמנית במילישניות
     const tzeit = new Date(shkia.getTime() + 13.5 * zmanit);
-    const tzeitShabbat = z.tzeit(7.083);
+    const tzeitShabbat = new Date(shkia.getTime() + 31.15 * 60000);
     // מג"א לפי "אור החיים": היום מעלות השחר (72 דק' זמניות לפני הנץ) עד צאת (72 דק' זמניות אחרי השקיעה)
     const alot72 = new Date(z.sunrise().getTime() - 72 * zmanit);
     const hourMGA = ((shkia.getTime() + 72 * zmanit) - alot72.getTime()) / 12;
