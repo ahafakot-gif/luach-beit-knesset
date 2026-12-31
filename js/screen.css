@@ -1187,3 +1187,4 @@ html:not(.tall) .nx2 .nt-n { font-size: 74px; } html:not(.tall) .nx2 .nt-p { fon
 html:not(.tall) .nx2 .niche .ng { bottom: 14%; width: 160px; height: 160px; margin-left: -80px; }
 /* לצילום בלבד */
 html.z-bg #main > * { visibility: hidden !important; } html.z-nofl .nl, html.z-nofl .ng { visibility: hidden !important; } html.z-nofl .cell .ner { overflow: visible; }
+html.z-nonm .nl, html.z-nonm .ng, html.z-nonm .nt { visibility: hidden !important; }
