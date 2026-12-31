@@ -31,6 +31,8 @@
     st.style.setProperty('--ky', ky.toFixed(4));
     // גודל הכתב בעלים: כמה שיותר גדול, אבל ששלוש השורות ייכנסו בגובה הלוחית (152 כפול ky, פחות הריפוד)
     st.style.setProperty('--kf', Math.max(.9, Math.min(1.5, (152 * ky - 18) / 158)).toFixed(4));
+    st.style.setProperty('--nf', (1 + Math.min(ex, 360) / 360 * .3).toFixed(4)); // מסך השמות: הכתב והנרות גדלים עם הגובה
+    st.style.setProperty('--cs', (1 + Math.min(ex, 360) / 360 * .42).toFixed(4));
     const s = Math.min(innerWidth / 1920, innerHeight / H);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
@@ -190,7 +192,7 @@
   const CANDLE = cls => `<div class="candle ${cls || ''}"><div class="glow"></div><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>`;
   // הבהוב טבעי של הלהבה
   setInterval(() => {
-    document.querySelectorAll('.candle').forEach(c => {
+    document.querySelectorAll('.candle:not(.nc)').forEach(c => {
       const f = c.querySelector('.flame'), g = c.querySelector('.glow');
       if (!f) return;
       const k = c.classList.contains('lc') ? 0.45 : 1; // נרות קטנים בעלים — הבהוב עדין
@@ -207,7 +209,7 @@
     els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
     // רשימה: מודדים את השורות עצמן. scrollHeight סופר גם אוויר ריק מתחת לאותיות, ואז הכתב יוצא קטן סתם
     const tall = el => el.classList.contains('list-box') && el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
-    const over = el => tall(el) > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+    const over = el => (!el.classList.contains('w1') && tall(el) > el.clientHeight + 2) || el.scrollWidth > el.clientWidth + 2;
     els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
       if (sizes[i] <= mn || !over(el)) return;
@@ -512,33 +514,34 @@
     const featured = week.concat(recent);
     const others = always.filter(e => !recent.includes(e));
     const leavesList = others.length ? others : featured;
-    const swap = Math.max(2, +data.settings.iluySwapSeconds || 4) * 1000;
     const dateOf = e => { try { let t = new C.H.HDate(+e.hday, +e.hmonth, +e.hyear).renderGematriya(true); if (e.noYear) t = t.replace(/ [^ ]+$/, ''); return 'נלב"ע ' + t; } catch (er) { return ''; } };
-    const leafText = e => { if (!e) return ''; const ben = e.gender === 'f' ? 'בת' : 'בן';
-      return `<div class="lf-name fit" data-min="20">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="lf-par fit" data-min="16">${ben} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="lf-date fit" data-min="14">${esc(dateOf(e))}</div>`; };
-    // לוחיות קטנות באותו סגנון כמו השלט התחתון — 4 באמצע ו-3 בצדדים מכל צד
-    const leavesHtml = list => LEAVES.map(([x, y, w, side], i) =>
-      `<div class="leaf pq pq-${side}" data-i="${i}" style="right:${x}px;top:calc(${y}px * var(--ky, 1));width:${w}px;${list[i] ? '' : 'visibility:hidden'}"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('lc')}<div class="lt">${leafText(list[i])}</div></div>`).join('');
-    // השמות מתחלפים יחד עם הלוחיות שלהם. הלוחיות והנרות באותו מקום בדיוק, ולכן נראה שרק הכיתוב מתחלף
-    const swapNames = list => { const box = document.querySelector('.sw:not(.sw-out) .leaves'); if (box) wipe(box, leavesHtml(list), '', true); };
-    // כל עמוד מלא (12 שמות) — ממשיכים מתחילת הרשימה כשמגיעים לסוף
-    const nL = leavesList.length, per = LEAVES.length, pages = [];
-    for (let k = 0; k < Math.ceil(nL / per); k++) pages.push(Array.from({ length: Math.min(per, nL) }, (_, i) => leavesList[(k * per + i) % nL]));
-    // השלט התחתון: לעילוי נשמת, השם, התאריך והתורם. "אזכרת השבוע" בלוחית קטנה משלה מעליו (31.12.2026)
-    const plaque = e => e ? `<div class="pl-lead">לעילוי נשמת</div><div class="pl-name">${esc(C.iluyLine(e))}</div><div class="pl-date">${esc(dateOf(e))}${e.donor ? `<span> · נתרם ע"י ${esc(e.donor)}</span>` : ''}</div>`
-      : `<div class="pl-name">תהא נשמתם צרורה בצרור החיים</div>`;
-    const plaqueHtml = e => `<div class="pl-row">${week.includes(e) ? '<div class="pl-tab">אזכרת השבוע</div>' : ''}<div class="panel plaque"><i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>${CANDLE('pl-candle')}<div class="pl-body fit">${plaque(e)}</div></div></div>`;
-    const swapPlaque = e => { const w = document.querySelector('.sw:not(.sw-out) .plaque-wrap'); if (w) wipe(w, plaqueHtml(e), '', true); };
-    let pi = 0, fi = 0;
+    return namesScreen(leavesList, featured, week, dateOf);
+  }
+
+  /* מסך השמות, 4 שמות בכל פעם (הבחירה של אליעזר 31.12.2026): הלוחיות והנרות עומדים במקום, רק הכיתוב מתחלף ברכות.
+     ממשיכים מהמקום שבו עצרנו בסיבוב הקודם. הגרסה הקודמת, 12 לוחיות: ענף backup-2026-12-31-before-names */
+  let nmPage = 0, nmWeek = 0;
+  function namesScreen(list, featured, week, dateOf) {
+    const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
+    const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * 4 + i) % n]);
+    const txt = (e, i) => `<div class="nt nt${i + 1}"><div class="nt-n fit w1" data-min="44">${esc((e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''))}</div>${e.parent ? `<div class="nt-p fit w1" data-min="36">${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="nt-d fit w1" data-min="36">${esc(dateOf(e))}</div></div>`;
+    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n fit w1" data-min="44">${esc(C.iluyLine(e))}</div><div class="nw-d fit w1" data-min="34">${esc(dateOf(e))}${e.donor ? ` · נתרם ע"י ${esc(e.donor)}` : ''}</div></div>`;
+    if (nmPage >= total) nmPage = 0;
+    if (nmWeek >= featured.length) nmWeek = 0;
+    const cur = sel => document.querySelector('.sw:not(.sw-out) ' + sel);
     subTimer = setInterval(() => {
-      if (featured.length > 1) { fi = (fi + 1) % featured.length; swapPlaque(featured[fi]); }
-      // העלים מתחלפים באמצע בין שתי החלפות של השלט התחתון — לא באותו רגע, כדי שלא יהיה עומס
-      if (pages.length > 1 && (Date.now() / swap | 0) % 2 === 0) { pi = (pi + 1) % pages.length; const pg = pages[pi]; setTimeout(() => swapNames(pg), swap / 2); }
-    }, swap);
-    return `<div class="iluy-tree">
-        <div class="tree-area pqtree"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div><div class="leaves">${layer(leavesHtml(pages[0] || []))}</div></div>
-        <div class="plaque-wrap">${layer(plaqueHtml(featured[0]))}</div>
-      </div>`;
+      if (total > 1) { nmPage = (nmPage + 1) % total; const b = cur('.nx-names'); if (b) wipe(b, pageAt(nmPage).map(txt).join(''), '', true); }
+      // השלט התחתון מתחלף באמצע בין שתי החלפות של השמות, לא באותו רגע
+      if (featured.length > 1 && nmPage % 2 === 0) setTimeout(() => {
+        nmWeek = (nmWeek + 1) % featured.length; const e = featured[nmWeek], b = cur('.nx-wk'), t = cur('.nx-tab');
+        if (b) wipe(b, wk(e), '', true); if (t) t.style.opacity = week.includes(e) ? 1 : 0;
+      }, 2500);
+    }, 5000);
+    const f = featured[nmWeek];
+    const cells = Array.from({ length: per }, (_, i) => `<div class="cell c${i + 1}"><div class="fr"></div>${CANDLE('nc k' + (i + 1))}</div>`).join('');
+    return `<div class="nx"><div class="pq-top"><i class="pq-l"></i><span>תהא נשמתם צרורה בצרור החיים</span><i class="pq-l"></i></div>
+      <div class="nx-area">${cells}<div class="nx-names">${n ? layer(pageAt(nmPage).map(txt).join('')) : ''}</div></div>
+      ${f ? `<div class="nx-week"><div class="fr"></div>${CANDLE('nc k5')}<div class="nx-tab" style="opacity:${week.includes(f) ? 1 : 0}">אזכרת השבוע</div><div class="nx-wk">${layer(wk(f))}</div></div>` : ''}</div>`;
   }
 
   function screenZmanim(info) {
