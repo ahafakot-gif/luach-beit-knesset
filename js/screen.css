@@ -95,7 +95,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 
 /* עילוי נשמת */
 .iluy-wrap { flex: 1; display: flex; align-items: center; justify-content: center; }
-.iluy-card { width: 1320px; min-height: 600px; text-align: center; padding: 40px 230px; display: flex; flex-direction: column; justify-content: center; }
+.iluy-card { width: 1640px; min-height: 600px; text-align: center; padding: 40px 230px; display: flex; flex-direction: column; justify-content: center; }
 .iluy-card .lead { font-family: Frank; font-weight: 900; font-size: 74px; color: var(--brown); }
 .iluy-card .nm { font-family: Frank; font-weight: 900; font-size: 124px; color: var(--blue2); margin: 10px 0; line-height: 1.12; }
 .iluy-card .dt { font-size: 66px; color: var(--red); font-weight: 900; }
@@ -453,7 +453,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; curs
 .menorah-box { margin-top: 96px; }
 /* מסך אזכרות השבוע */
 .yz-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 0 20px; }
-.yz-list { display: flex; flex-direction: column; gap: 26px; width: 1320px; height: 100%; justify-content: center; }
+.yz-list { display: flex; flex-direction: column; gap: 26px; width: 1640px; height: 100%; justify-content: center; }
 .yz-card { position: relative; flex: 1; max-height: 300px; display: flex; align-items: center; gap: 40px; padding: 18px 70px 18px 60px;
   background: linear-gradient(180deg, #fffaf0, #f6ead0); border: 5px solid var(--gold); border-radius: 34px;
   box-shadow: inset 0 0 0 3px #fff8e6, inset 0 0 0 7px rgba(200,153,47,.5), 0 10px 24px rgba(0,0,0,.18); }
@@ -617,7 +617,7 @@ body.only-clock #bottom { display: none; }
 .leaf { height: 128px !important; }
 .leaf .lc { zoom: .42 !important; margin: 0 12px -4px !important; }
 /* ===== לוח זיכרון חדש: מסגרת עץ אגוז, קטיפה כחולה, לוחיות נחושת ונוריות זיכרון ===== */
-.tree-area.mboard { position: relative; margin: 6px auto 0; width: 1800px; height: 320px !important; border-radius: 26px; padding: 12px 22px 18px;
+.tree-area.mboard { position: relative; margin: 6px auto 0; width: 1800px; height: 640px !important; border-radius: 26px; padding: 12px 22px 18px;
   background: linear-gradient(180deg, #5a3a20, #3b2412); box-shadow: 0 16px 30px rgba(40,25,10,.35), inset 0 0 0 3px #c8992f, inset 0 0 0 7px #4a2e17, inset 0 0 0 9px #e3c477; display: flex; flex-direction: column; }
 .mboard .mb-head { flex: none; height: 62px; display: flex; align-items: center; justify-content: center; gap: 24px; font-family: Frank, serif; font-weight: 900; font-size: 42px; color: #f3d98a; text-shadow: 0 2px 2px rgba(0,0,0,.5); }
 .mboard .mb-orn { width: 160px; height: 3px; background: linear-gradient(90deg, rgba(243,217,138,0), #f3d98a, rgba(243,217,138,0)); position: relative; }
