@@ -1172,6 +1172,11 @@ html.look:not(.tall) .pl-tab { top: -34px; height: 54px; line-height: 46px; }
 .nx3 .lamp .nb { height: 216px; background-image: url(../../img/names/kos.svg); } .nx3 .lamp .nw { bottom: 128px; height: 26px; } .nx3 .lamp .nl { bottom: 146px; width: 92px; height: 190px; margin-left: -46px; } .nx3 .lamp .ng { bottom: 80px; width: 330px; height: 330px; margin-left: -165px; }
 .nx-week .ner { right: 84px; width: 66px; bottom: 26px; top: 16px; }
 .nx-week .nb { height: 42%; } .nx-week .nw { bottom: 38%; height: 9%; } .nx-week .nl { bottom: 43%; width: 52px; height: 52%; margin-left: -26px; } .nx-week .ng { bottom: 22%; width: 200px; height: 200px; margin-left: -100px; }
+.nt > .fit, .nw-in > .fit { flex: none; overflow: visible; }
+.nx-area { height: calc(482px + var(--ex, 0px) * .8); }
+.nx1 .nt { justify-content: center; } .nx1 .nt-d { font-size: calc(38px * var(--nf, 1)); }
+.nx3 .lamp { top: 14%; }
+.nx3 .lamp .ner { left: 10px; right: 10px; } .nx3 .lamp .nb { height: 235px; } .nx3 .lamp .nw { bottom: 142px; height: 28px; } .nx3 .lamp .nl { bottom: 160px; width: 112px; height: 224px; margin-left: -56px; } .nx3 .lamp .ng { bottom: 90px; width: 380px; height: 380px; margin-left: -190px; }
 
 /* תוספות רק לגרסה הישנה (מתווסף לסוף js/legacy/screen.css) */
 /* שעון עגול: בספארי ישן SVG עם width:auto יוצא ברוחב 0 */

@@ -208,7 +208,7 @@
     els.forEach((el, i) => { el.dataset.fs = sizes[i]; if (el.style.fontSize !== sizes[i] + 'px') el.style.fontSize = sizes[i] + 'px'; });
     // רשימה: מודדים את השורות עצמן. scrollHeight סופר גם אוויר ריק מתחת לאותיות, ואז הכתב יוצא קטן סתם
     const tall = el => el.classList.contains('list-box') && el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
-    const over = el => tall(el) > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+    const over = el => (!el.classList.contains('w1') && tall(el) > el.clientHeight + 2) || el.scrollWidth > el.clientWidth + 2;
     els.forEach((el, i) => {
       const mn = +(el.dataset.min || 30);
       if (sizes[i] <= mn || !over(el)) return;
@@ -549,8 +549,8 @@
   function namesScreen(kind, list, featured, week, dateOf) {
     const n = list.length, per = Math.min(4, n), total = Math.ceil(n / 4);
     const pageAt = k => Array.from({ length: per }, (_, i) => list[((k % total) * 4 + i) % n]);
-    const txt = (e, i) => { const nm = (e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''); return `<div class="nt nt${i + 1}"><div class="nt-n fit${nm.length > 10 ? ' lng' : ''}" data-min="44">${esc(nm)}</div>${e.parent ? `<div class="nt-p fit" data-min="36">${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="nt-d">${esc(dateOf(e))}</div></div>`; };
-    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n fit" data-min="44">${esc(C.iluyLine(e))}</div><div class="nw-d fit" data-min="34">${esc(dateOf(e))}${e.donor ? ` · נתרם ע"י ${esc(e.donor)}` : ''}</div></div>`;
+    const txt = (e, i) => { const nm = (e.name || '').trim() + (e.suffix ? ' ' + e.suffix : ''); return `<div class="nt nt${i + 1}"><div class="nt-n fit w1${nm.length > 10 ? ' lng' : ''}" data-min="44">${esc(nm)}</div>${e.parent ? `<div class="nt-p fit w1" data-min="36">${e.gender === 'f' ? 'בת' : 'בן'} ${esc(e.parent.trim())}${e.suffix ? '' : ' ז"ל'}</div>` : ''}<div class="nt-d fit w1" data-min="36">${esc(dateOf(e))}</div></div>`; };
+    const wk = e => `<div class="nw-in"><div class="nw-l">לעילוי נשמת</div><div class="nw-n fit w1" data-min="44">${esc(C.iluyLine(e))}</div><div class="nw-d fit w1" data-min="34">${esc(dateOf(e))}${e.donor ? ` · נתרם ע"י ${esc(e.donor)}` : ''}</div></div>`;
     const frames = kind === 1 ? '<div class="fr big"></div>' + [1, 2, 3, 4].map(i => `<div class="cell c${i}">${NER('wax', i)}</div>`).join('')
       : kind === 2 ? [1, 2, 3, 4].map(i => `<div class="cell c${i}"><div class="fr"></div><div class="niche">${NER('wax', i)}</div></div>`).join('')
       : `<div class="book"></div><div class="lamp la">${NER('kos', 1)}</div><div class="lamp lb">${NER('kos', 3)}</div>`;
